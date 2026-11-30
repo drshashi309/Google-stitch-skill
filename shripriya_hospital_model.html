@@ -1,0 +1,648 @@
+<title>Shripriya Hospital Model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: sticky tab bar, then one framed workspace. The 3D stage and the drawing sheets share the frame, with a facts card underneath. */
+:root{
+  --bg:#eef1f2; --panel:#ffffff; --fg:#172126; --muted:#56666d; --line:#d3dbdf;
+  --accent:#0e7886; --accent-ink:#ffffff; --accent-soft:#d9eef1;
+  --stage:#dde7eb; --g-ground:#c9d1cd; --g-pave:#b6beba; --g-road:#8d969b;
+  --e-wall:#f1f3f4; --e-band:#2b343a; --e-glass:#5aa6b8; --e-frame:#2b343a; --e-fin:#b98a58;
+  --e-vent:#8a969d; --e-line:#2b343a; --e-text:#172126; --e-dim:#4a5a61; --e-earth:#e1ddd2; --e-under:#e8eef0;
+  --f-sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1518; --panel:#172025; --fg:#e5edf0; --muted:#93a5ad; --line:#2a373d;
+  --accent:#43c0cf; --accent-ink:#06262b; --accent-soft:#153a41;
+  --stage:#121c21; --g-ground:#222c29; --g-pave:#1a2321; --g-road:#2f393d;
+  --e-wall:#3a464c; --e-band:#0d1215; --e-glass:#2f7e90; --e-frame:#0d1215; --e-fin:#9a6f43;
+  --e-vent:#5e6b72; --e-line:#aeb9be; --e-text:#e5edf0; --e-dim:#93a5ad; --e-earth:#232b26; --e-under:#1b2428;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1518; --panel:#172025; --fg:#e5edf0; --muted:#93a5ad; --line:#2a373d;
+  --accent:#43c0cf; --accent-ink:#06262b; --accent-soft:#153a41;
+  --stage:#121c21; --g-ground:#222c29; --g-pave:#1a2321; --g-road:#2f393d;
+  --e-wall:#3a464c; --e-band:#0d1215; --e-glass:#2f7e90; --e-frame:#0d1215; --e-fin:#9a6f43;
+  --e-vent:#5e6b72; --e-line:#aeb9be; --e-text:#e5edf0; --e-dim:#93a5ad; --e-earth:#232b26; --e-under:#1b2428;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-sans);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 32px}
+.wrap{max-width:1180px;margin:0 auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);padding-block:14px 10px;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:20px;font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:500;padding:7px 14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-top:16px}
+.view[hidden]{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+.tools[hidden]{display:none}
+.tools .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tools .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:2px}
+.chip{font:inherit;font-size:13px;padding:5px 11px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--fg);font-weight:600}
+.tools input[type=range]{accent-color:var(--accent);width:130px}
+.stage{position:relative;height:clamp(420px,68vh,720px);background:var(--stage);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.stage .hint{position:absolute;left:12px;bottom:10px;font-size:11.5px;color:var(--muted);background:color-mix(in srgb,var(--panel) 82%,transparent);padding:3px 8px;border-radius:4px;pointer-events:none}
+.stage .badge{position:absolute;right:12px;top:10px;font:500 11px var(--f-mono);letter-spacing:.06em;color:var(--muted);background:color-mix(in srgb,var(--panel) 82%,transparent);padding:3px 8px;border-radius:4px;pointer-events:none}
+.msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px;font-weight:600}
+table.facts{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.facts td{padding:4px 0;border-bottom:1px solid var(--line);vertical-align:top}
+table.facts td:last-child{text-align:right;font-family:var(--f-mono);font-size:12.5px}
+table.facts tr:last-child td{border-bottom:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.sw{width:12px;height:12px;border-radius:2px;border:1px solid rgba(0,0,0,.25);flex:none}
+.note{color:var(--muted);font-size:12.5px;margin:0}
+.note+.note{margin-top:6px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:14px}
+.scroll{overflow-x:auto}
+svg.elev{display:block;width:100%;height:auto;min-width:640px}
+.elev text{font-family:var(--f-mono);fill:var(--e-text)}
+.e-wall{fill:var(--e-wall);stroke:var(--e-line);stroke-width:1}
+.e-band{fill:var(--e-band)}
+.e-frame{fill:var(--e-frame)}
+.e-glass{fill:var(--e-glass)}
+.e-fin{fill:var(--e-fin);fill-opacity:.93}
+.e-vent{fill:var(--e-vent);stroke:var(--e-line);stroke-width:.6}
+.e-earth{fill:var(--e-earth)}
+.e-under{fill:var(--e-under);stroke:var(--e-line);stroke-width:1;stroke-dasharray:6 4}
+.e-cut{fill:var(--e-band)}
+.e-mull{stroke:var(--e-frame);stroke-width:1.1}
+.e-thin{stroke:var(--e-line);stroke-width:.7;fill:none}
+.e-gl{stroke:var(--e-line);stroke-width:2.2}
+.e-dimline{stroke:var(--e-dim);stroke-width:1;fill:none}
+.e-lvl{stroke:var(--e-dim);stroke-width:.8;stroke-dasharray:5 4}
+.e-tri{fill:var(--e-text)}
+.e-title{font-size:19px;font-weight:500;letter-spacing:.06em}
+.e-sub{font-size:11.5px;fill:var(--e-dim)}
+.elev text.e-sub{fill:var(--e-dim)}
+.e-lab{font-size:11px}
+.e-small{font-size:10px;letter-spacing:.08em}
+.e-sign{font-size:11.5px;font-weight:500;letter-spacing:.1em}
+.elev text.e-sign{fill:#fff}
+.elev text.e-dim{fill:var(--e-dim);font-size:11px}
+.swatches{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 4px 4px;padding:0;list-style:none;font-size:12.5px}
+.swatches li{display:flex;gap:6px;align-items:center}
+@media (max-width:560px){.stage{height:clamp(380px,62vh,560px)}.tools input[type=range]{width:100px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<header class="bar"><div class="wrap">
+  <div>
+    <h1>Shripriya Super Speciality Hospital</h1>
+    <p class="sub">Dr. Shashidar's Hospital, Sanskar Colony, Hubbali · West-facing · Cellar + G+3 · built from sheets A0 to A4</p>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="t-model" aria-selected="true" data-view="model">3D model</button>
+    <button role="tab" id="t-plan" aria-selected="false" data-view="plan3d">3D plan</button>
+    <button role="tab" id="t-elev" aria-selected="false" data-view="elevations">Elevations</button>
+    <button role="tab" id="t-sec" aria-selected="false" data-view="section">Section</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+  <section id="view-stage" class="view">
+    <div class="tools" id="tools-model">
+      <div class="grp"><span class="lbl">View</span>
+        <button class="chip" data-cam="west" aria-pressed="true">West (front)</button>
+        <button class="chip" data-cam="aerial" aria-pressed="false">Aerial</button>
+        <button class="chip" data-cam="south" aria-pressed="false">South</button>
+        <button class="chip" data-cam="east" aria-pressed="false">East</button>
+        <button class="chip" data-cam="north" aria-pressed="false">North</button>
+        <button class="chip" data-cam="top" aria-pressed="false">Top</button>
+      </div>
+      <div class="grp"><button class="chip" id="xray" aria-pressed="false">See cellar below ground</button></div>
+    </div>
+    <div class="tools" id="tools-plan" hidden>
+      <div class="grp" id="floorChips"><span class="lbl">Floor</span></div>
+      <div class="grp"><label class="lbl" for="explode">Spread</label><input type="range" id="explode" min="0" max="40" value="14"></div>
+      <div class="grp"><button class="chip" id="labels" aria-pressed="true">Room labels</button></div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="badge" id="badge">WEST = FRONT</div>
+      <div class="hint">Drag to orbit · scroll or pinch to zoom · right-drag to pan</div>
+    </div>
+    <div class="cards">
+      <div class="card" id="infoCard"></div>
+      <div class="card"><h2>Colour key (3D plan)</h2><ul class="legend" id="legend"></ul></div>
+      <div class="card"><h2>What is assumed</h2>
+        <p class="note">The sheets give plans only. I assumed floor-to-floor heights of 12'-0" (ground) and 11'-0" above, a 3'-0" parapet, a lift and stair headroom block on the roof, and a vertical-fin sun screen on the west face. Window positions follow the room layout. North and south bays are shown at their plan depth.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-elevations" class="view" hidden>
+    <div class="tools">
+      <div class="grp"><span class="lbl">Elevation</span>
+        <button class="chip" data-el="W" aria-pressed="true">West (front)</button>
+        <button class="chip" data-el="S" aria-pressed="false">South</button>
+        <button class="chip" data-el="E" aria-pressed="false">East</button>
+        <button class="chip" data-el="N" aria-pressed="false">North</button>
+        <button class="chip" data-el="ALL" aria-pressed="false">All four</button>
+      </div>
+    </div>
+    <div id="elevHost"></div>
+    <ul class="swatches" id="elevKey"></ul>
+    <p class="note" style="margin-top:8px">Schematic elevations, not for construction. Heights are assumed (see the 3D model tab). Level labels use the sheet's NPT +6" ground floor as the datum.</p>
+  </section>
+
+  <section id="view-section" class="view" hidden>
+    <div class="sheet scroll" id="secHost"></div>
+    <p class="note">Section A-A runs north to south through the passenger lift and stair core at 34'-0" from the west edge. The stair flights are indicative; the sheets show the core in plan only.</p>
+  </section>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+'use strict';
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function fi(v){var a=Math.abs(v),f=Math.floor(a+1e-9),i=Math.round((a-f)*12);if(i===12){f++;i=0}return f+"'-"+i+'"'}
+function lv(v){return (v<0?'-':'+')+fi(v)}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+
+/* ---------- shared building data (feet; x east from NW corner, z south) ---------- */
+var SW=72, SD=46;
+var FLV={cellar:-10,gf:0.5,ff:12.5,sf:23.5,tf:34.5};
+var TOPL={gf:12.5,ff:23.5,sf:34.5,tf:45.5};
+var ROOF=45.5, PARA=48.5, MUM=55;
+var FLOORS=[
+ {id:'cellar',short:'Cellar',name:'Cellar floor',use:'Parking, radiology and laundry',y0:-10,area:3312,beds:0,sheet:'A0'},
+ {id:'gf',short:'Ground',name:'Ground floor',use:'Outpatient and emergency',y0:0.5,area:3312,beds:4,sheet:'A1'},
+ {id:'ff',short:'First',name:'First floor',use:'Suites',y0:12.5,area:3495,beds:12,sheet:'A2'},
+ {id:'sf',short:'Second',name:'Second floor',use:'Obstetric and maternity',y0:23.5,area:3600,beds:8,sheet:'A3'},
+ {id:'tf',short:'Third',name:'Third floor',use:'Operation theatres and ICU',y0:34.5,area:3653,beds:6,sheet:'A4'}
+];
+var KIND={
+ opd:['Outpatient, diagnostics',0x4fb3bf],emg:['Emergency',0xe5736a],suite:['Patient suites',0x8fb4e3],
+ ot:['Theatre and scrub',0x6fbf8a],icu:['ICU, NICU',0xa58fd8],mat:['Labour, PACU',0xe8a2c4],
+ circ:['Circulation',0xd5dbde],svc:['Lifts, stairs, utility',0x8b979e],wc:['Toilets',0xb7d3e8],
+ sup:['Support, store, CSSD',0xe8c46a],park:['Parking',0xc3c9cc]
+};
+/* [name, x, z, w, d, kind, height?] read off sheets A0-A4 */
+var ROOMS={
+ cellar:[['PARKING',0,0,72,33.6,'park',0.2],['ELEC. ROOM',10,0.6,6,6,'svc'],['X-RAY',0,33.6,17,12.4,'opd'],['S.LIFT',17,33.6,6.3,12.4,'svc'],
+  ['STAIR / P.LIFT',23.3,33.6,21,12.4,'svc'],['TOILETS',44.3,33.6,14.7,12.4,'wc'],['LAUNDRY',59,33.6,13,12.4,'sup']],
+ gf:[['PHARMACY',0,0,10.5,11.7,'sup'],['STORE',10.5,0,5.5,11.7,'sup'],['OPD-1',16,0,10.5,11.7,'opd'],['OPD-2',26.5,0,10.5,11.7,'opd'],
+  ['OPD-3',37,0,10.5,11.7,'opd'],['OPD-4',47.5,0,11.5,11.7,'opd'],['USG',59,0,13,11.7,'opd'],
+  ['ENTRY PORCH',0,11.7,8.3,12.4,'circ',0.4],['CORRIDOR',8.3,11.7,8.7,13.3,'circ',0.4],['WAITING / RECEPTION',17,11.7,47.5,20.9,'circ',0.4],
+  ['RECORDS',64.5,11.7,7.5,5.7,'sup'],['JANITOR',64.5,17.4,7.5,6.6,'svc'],['CORRIDOR',64.5,24,7.5,8.6,'circ',0.4],
+  ['EMERGENCY',0,25,17,21,'emg'],['S.LIFT',17,32.6,6.3,13.4,'svc'],['STAIR / P.LIFT',23.3,32.6,21,13.4,'svc'],
+  ['PUBLIC TOILETS',44.3,32.6,14.7,13.4,'wc'],['LAB',59,32.6,13,13.4,'opd']],
+ ff:[['SUITE-01',0,2,9.83,23.75,'suite'],['SUITE-02',9.83,2,9.83,23.75,'suite'],['SUITE-03',19.67,2,10,23.75,'suite'],['SUITE-04',29.67,2,10,23.75,'suite'],
+  ['SUITE-05',39.67,2,10.17,23.75,'suite'],['SUITE-06',49.83,2,10.17,23.75,'suite'],['SUITE-07',60,2,12,23.75,'suite'],
+  ["7' WIDE CORRIDOR",0,25.75,72,7,'circ',0.4],['SUITE-09',0,32.75,20,13.25,'suite'],['S.LIFT',20,32.75,5.67,13.25,'svc'],
+  ['STAIR / P.LIFT',25.67,32.75,20,13.25,'svc'],['UTILITY / WC',45.67,32.75,6.25,13.25,'svc'],['SUITE-08',51.92,32.75,20.08,13.25,'suite']],
+ sf:[['CSSD',0,0,10,15.4,'sup'],['LABOR ROOM',10,0,19.9,11.7,'mat'],['SCRUB',10,11.7,5.2,3.7,'ot'],['BABY RES.',19.9,11.7,9.8,3.7,'mat'],
+  ['TOILET',29.7,0,9.8,6.3,'wc'],["DR'S ROOM",29.7,6.3,9.8,9.1,'sup'],['PACU',39.5,0,10.5,15.4,'mat'],['NICU',50,0,22,15.4,'icu'],
+  ['CHANGING',3.7,15.4,6.3,8.4,'sup'],["8' ISOLATED PASSAGE",10,15.4,49.7,8.4,'circ',0.4],['PRE-OP',59.7,15.4,12.3,8.4,'ot'],
+  ['OT',0,23.8,20,22.2,'ot'],['WAITING AREA',20,23.8,52,7.2,'circ',0.4],['S.LIFT',20,31,5.7,15,'svc'],['STAIR / P.LIFT',25.7,31,20,15,'svc'],
+  ['JANITOR / WC',45.7,31,6.3,15,'svc'],['SUITE ROOM',52,31,20,15,'suite']],
+ tf:[['CSSD',0,0,39.5,23.8,'sup',2.2],['CLEANING ZONE',3.7,-4,16.6,4,'sup'],["DR'S CHANGING",20,4.6,8,7,'sup',3.2],['PRE-OP / HOLDING',28,4.6,11.5,7,'ot',3.2],
+  ['SCRUB-2',28,11.7,11.5,4,'ot',3.2],['SCRUB-1',3.8,15.5,5,8.3,'ot',3.2],['OT-3',39.5,-4,20.5,20,'ot'],["8' ISOLATED CORRIDOR",39.5,16,13.2,7.8,'circ',0.4],
+  ['VESTIBULE',52.7,16,7.3,7.8,'circ',0.4],['ICU',60,0,12,24,'icu'],['ICU',52.7,24,19.3,22,'icu'],['OT-2',0,23.8,20,22.2,'ot'],
+  ['PUBLIC CORRIDOR',20,23.8,32.7,7.2,'circ',0.4],['S.LIFT',20,31,5.7,15,'svc'],['STAIR / P.LIFT',25.7,31,20,15,'svc'],['UTILITY / WC',45.7,31,7,15,'svc']]
+};
+/* window and door positions per face and floor: a..b along the face (ft), s = sill, h = head (above floor level) */
+function mk(list,s,h,t,pz){return list.map(function(v){var o={a:v[0],b:v[1],s:s,h:h};if(t)o.t=t;if(pz)o.pz=pz;return o})}
+var CURT=function(s,h){return [{a:25.5,b:43.5,s:s,h:h,t:'curtain'}]};
+var OP={
+ W:{gf:[{a:12.7,b:24.4,s:0,h:9,t:'door'},{a:27,b:44,s:3,h:8},{a:2,b:9,s:3,h:8}],
+    ff:mk([[6,21],[35,43]],3,8),sf:mk([[4,13],[35,41]],3,8),tf:mk([[5,18],[34,40]],3,8)},
+ E:{gf:mk([[5,9],[36,41]],7,9.5,'vent'),ff:mk([[6,20],[34,43]],3,8),sf:mk([[4,13],[25,30],[34,43]],3,8),tf:mk([[3,14],[18,28],[32,42]],2,9)},
+ N:{gf:mk([[3,8],[18,23],[29,34],[40,45],[51,56],[62,69]],7.5,10.5,'vent'),
+    ff:mk([[2.4,7.4],[12.3,17.3],[22.2,27.2],[32.2,37.2],[42.3,47.3],[52.4,57.4],[63.5,68.5]],3,8),
+    sf:mk([[12,17],[22,27],[41,47],[53,59],[63,70]],3.5,8).concat(mk([[32,37]],7,9,'vent')),
+    tf:mk([[22,28],[30,37],[62,70]],3,8).concat(mk([[6,18]],1,9,'vent',-4))},
+ S:{gf:mk([[3,14],[61,70]],3,8).concat(mk([[46,57]],7.5,10.5,'vent'),CURT(1.5,10.5)),
+    ff:mk([[4,16],[55,68]],3,8).concat(CURT(1,10)),sf:mk([[55,68]],3,8).concat(CURT(1,10)),tf:mk([[56,69]],3,8).concat(CURT(1,10))}
+};
+var FACE={
+ W:{name:'WEST ELEVATION',sub:'Front, entry side (site frontage)',L:46,flip:false,left:'NORTH END',right:'SOUTH END',ax:'z'},
+ S:{name:'SOUTH ELEVATION',sub:'Stair and lift core side',L:72,flip:false,left:'WEST END',right:'EAST END',ax:'x'},
+ E:{name:'EAST ELEVATION',sub:'Rear',L:46,flip:true,left:'SOUTH END',right:'NORTH END',ax:'z'},
+ N:{name:'NORTH ELEVATION',sub:'Transformer side',L:72,flip:true,left:'EAST END',right:'WEST END',ax:'x'}
+};
+
+/* ---------- elevations (SVG) ---------- */
+function elevSVG(key){
+  var F=FACE[key],S=9,mL=160,mR=230,mT=92,mB=100,L=F.L,Hmax=57.5,Hmin=-11;
+  var W=mL+L*S+mR,H=mT+(Hmax-Hmin)*S+mB,o=[];
+  function X(p){return mL+(F.flip?(L-p):p)*S}
+  function Y(h){return mT+(Hmax-h)*S}
+  function R(a,b,y0,y1,cls,ex){var x0=Math.min(X(a),X(b)),w=Math.abs(X(b)-X(a));
+    o.push('<rect x="'+x0.toFixed(1)+'" y="'+Y(y1).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+((y1-y0)*S).toFixed(1)+'" class="'+cls+'"'+(ex||'')+'/>')}
+  function LN(a,y0,b,y1,cls){o.push('<line x1="'+X(a).toFixed(1)+'" y1="'+Y(y0).toFixed(1)+'" x2="'+X(b).toFixed(1)+'" y2="'+Y(y1).toFixed(1)+'" class="'+cls+'"/>')}
+  function T(x,y,txt,cls,ex){o.push('<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" class="'+cls+'"'+(ex||'')+'>'+txt+'</text>')}
+  function RAW(x1,y1,x2,y2,cls){o.push('<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" class="'+cls+'"/>')}
+  var ax=F.ax;
+  o.push('<defs><pattern id="hat'+key+'" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--e-line)" stroke-opacity=".22" stroke-width="1"/></pattern></defs>');
+  /* ground and cellar */
+  o.push('<rect x="'+(mL-50)+'" y="'+Y(0).toFixed(1)+'" width="'+(L*S+100)+'" height="'+(11*S)+'" class="e-earth"/>');
+  R(0,L,-10,0.5,'e-under');
+  o.push('<rect x="'+Math.min(X(0),X(L))+'" y="'+Y(0.5).toFixed(1)+'" width="'+(L*S)+'" height="'+(10.5*S)+'" fill="url(#hat'+key+')"/>');
+  T(mL+L*S/2,Y(-4.2),'CELLAR · PARKING, RADIOLOGY, LAUNDRY (BELOW GRADE)','e-lab',' text-anchor="middle"');
+  /* floors */
+  ['gf','ff','sf','tf'].forEach(function(id){R(0,L,id==='gf'?0:FLV[id],TOPL[id],'e-wall')});
+  /* third floor bays that stand proud on the north */
+  if(key==='N'){R(3.7,20.3,33.6,45.5,'e-wall');R(39.5,60,33.6,45.5,'e-wall')}
+  if(key==='W'||key==='E'){R(-4,0,33.6,45.5,'e-wall')}
+  [0.5,12.5,23.5,34.5,45.5].forEach(function(y){R(-0.35,L+0.35,y-0.9,y,'e-band')});
+  if(key==='N'){R(3.7,20.3,33.6,34.5,'e-band');R(39.5,60,33.6,34.5,'e-band')}
+  /* roof items */
+  var m=ax==='x'?[20,46]:[32,46],oh=ax==='x'?[50,60]:[36,44];
+  R(m[0],m[1],ROOF,MUM,'e-wall');R(m[0]-0.3,m[1]+0.3,MUM-0.9,MUM,'e-band');
+  for(var i=1;i<4;i++){LN(m[0]+1,ROOF+i*2.1+0.6,m[1]-1,ROOF+i*2.1+0.6,'e-thin')}
+  R(oh[0]+0.8,oh[0]+1.2,ROOF,49,'e-band');R(oh[1]-1.2,oh[1]-0.8,ROOF,49,'e-band');R(oh[0],oh[1],49,52.5,'e-vent');
+  /* parapet */
+  if(key==='W'){R(-0.35,L+0.35,ROOF,PARA,'e-band')}
+  else{R(-0.35,L+0.35,ROOF,PARA,'e-wall');R(-0.4,L+0.4,PARA-0.4,PARA,'e-band')}
+  if(key==='W'){T(mL+L*S/2,Y(46.95)+4,'SHRIPRIYA SUPER SPECIALITY HOSPITAL','e-sign',' text-anchor="middle"')}
+  /* openings */
+  var fl=OP[key==='N'||key==='S'?key:key];
+  ['gf','ff','sf','tf'].forEach(function(id){
+    (fl[id]||[]).forEach(function(w){
+      var y0=FLV[id]+w.s,y1=FLV[id]+w.h,t=w.t||'glass';
+      R(w.a,w.b,y0,y1,'e-frame');
+      if(t==='vent'){R(w.a+0.3,w.b-0.3,y0+0.3,y1-0.3,'e-vent');
+        for(var k=1;k<5;k++){var yy=y0+0.3+(y1-y0-0.6)*k/5;LN(w.a+0.3,yy,w.b-0.3,yy,'e-thin')}}
+      else{R(w.a+0.3,w.b-0.3,y0+0.3,y1-0.3,'e-glass');
+        var n=Math.max(1,Math.round((w.b-w.a)/(t==='curtain'?3:4.5)));
+        for(var j=1;j<n;j++){var xx=w.a+(w.b-w.a)*j/n;LN(xx,y0,xx,y1,'e-mull')}}
+    })});
+  /* west only: vertical fins over the upper floors, canopies and steps */
+  if(key==='W'){
+    for(var z=1.5;z<=44.6;z+=2.5){R(z-0.18,z+0.18,11.6,ROOF,'e-fin')}
+    R(11,26,10.2,11.0,'e-band');R(11.3,12,0.5,10.2,'e-band');R(25,25.7,0.5,10.2,'e-band');
+    R(28,45,9.8,10.5,'e-band');R(28.3,28.9,0.5,9.8,'e-band');R(44.2,44.8,0.5,9.8,'e-band');
+  }
+  /* ground line */
+  o.push('<line x1="'+(mL-50)+'" y1="'+Y(0).toFixed(1)+'" x2="'+(mL+L*S+50)+'" y2="'+Y(0).toFixed(1)+'" class="e-gl"/>');
+  T(mL-48,Y(0)-5,'NGL ±0\'-0"','e-small');
+  /* dimension chain (left) */
+  var cx=mL-70;
+  RAW(cx,Y(-10),cx,Y(PARA),'e-dimline');
+  [[-10,0.5],[0.5,12.5],[12.5,23.5],[23.5,34.5],[34.5,45.5],[45.5,48.5]].forEach(function(p){
+    RAW(cx-5,Y(p[0]),cx+5,Y(p[0]),'e-dimline');RAW(cx-5,Y(p[1]),cx+5,Y(p[1]),'e-dimline');
+    T(cx-6,(Y(p[0])+Y(p[1]))/2+3,fi(p[1]-p[0]),'e-dim',' text-anchor="end"');
+  });
+  RAW(cx-5,Y(PARA),cx+5,Y(PARA),'e-dimline');
+  var cx2=mL-132;
+  RAW(cx2,Y(0),cx2,Y(PARA),'e-dimline');RAW(cx2-5,Y(0),cx2+5,Y(0),'e-dimline');RAW(cx2-5,Y(PARA),cx2+5,Y(PARA),'e-dimline');
+  o.push('<text transform="translate('+(cx2-7)+','+((Y(0)+Y(PARA))/2)+') rotate(-90)" text-anchor="middle" class="e-dim">'+fi(PARA)+' above ground</text>');
+  /* level markers (right) */
+  var rx=mL+L*S+20;
+  [[-10,'CELLAR FLOOR'],[0.5,'GROUND FLOOR (NPT)'],[12.5,'FIRST FLOOR'],[23.5,'SECOND FLOOR'],[34.5,'THIRD FLOOR'],[ROOF,'TERRACE'],[PARA,'PARAPET TOP'],[MUM,'LIFT M/R TOP']].forEach(function(l){
+    var y=Y(l[0]);
+    RAW(rx-10,y,rx+58,y,'e-lvl');
+    o.push('<path d="M'+(rx+58)+' '+y.toFixed(1)+' l8 -9 h-16 z" class="e-tri"/>');
+    T(rx+72,y-2,lv(l[0]),'e-lab');T(rx+72,y+10,l[1],'e-small');
+  });
+  /* overall width dim, title, ends */
+  var by=Y(-10)+32;
+  RAW(mL,by,mL+L*S,by,'e-dimline');RAW(mL,by-5,mL,by+5,'e-dimline');RAW(mL+L*S,by-5,mL+L*S,by+5,'e-dimline');
+  T(mL+L*S/2,by+16,fi(L)+' overall','e-dim',' text-anchor="middle"');
+  T(mL,34,F.name,'e-title');T(mL,54,F.sub,'e-sub');
+  T(mL,H-14,F.left,'e-small');T(mL+L*S,H-14,F.right,'e-small',' text-anchor="end"');
+  return '<svg class="elev" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+F.name+' of the hospital building">'+o.join('')+'</svg>';
+}
+var elevKey=[['var(--e-wall)','Plaster wall'],['var(--e-band)','Slab bands, canopies'],['var(--e-glass)','Glazing'],['var(--e-fin)','Vertical fins (west sun)'],['var(--e-vent)','Louvre, vent, tank']];
+$('#elevKey').innerHTML=elevKey.map(function(k){return '<li><span class="sw" style="background:'+k[0]+'"></span>'+k[1]+'</li>'}).join('');
+function showElev(k){
+  var keys=k==='ALL'?['W','S','E','N']:[k];
+  $('#elevHost').innerHTML=keys.map(function(x){return '<div class="sheet scroll">'+elevSVG(x)+'</div>'}).join('');
+  $$('[data-el]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.el===k?'true':'false')});
+}
+$$('[data-el]').forEach(function(b){b.addEventListener('click',function(){showElev(b.dataset.el)})});
+
+/* ---------- section A-A (SVG) ---------- */
+function sectionSVG(){
+  var S=9,mL=130,mR=230,mT=80,mB=70,L=46,Hmax=57.5,Hmin=-11.5,W=mL+L*S+mR,H=mT+(Hmax-Hmin)*S+mB,o=[];
+  function X(z){return mL+z*S}
+  function Y(h){return mT+(Hmax-h)*S}
+  function rect(z0,z1,y0,y1,cls,ex){o.push('<rect x="'+X(z0).toFixed(1)+'" y="'+Y(y1).toFixed(1)+'" width="'+((z1-z0)*S).toFixed(1)+'" height="'+((y1-y0)*S).toFixed(1)+'" class="'+cls+'"'+(ex||'')+'/>')}
+  function line(z0,y0,z1,y1,cls){o.push('<line x1="'+X(z0).toFixed(1)+'" y1="'+Y(y0).toFixed(1)+'" x2="'+X(z1).toFixed(1)+'" y2="'+Y(y1).toFixed(1)+'" class="'+cls+'"/>')}
+  function text(x,y,t,cls,ex){o.push('<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" class="'+cls+'"'+(ex||'')+'>'+t+'</text>')}
+  o.push('<svg class="elev" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Section A-A through the stair and lift core">');
+  o.push('<rect x="'+(mL-40)+'" y="'+Y(0)+'" width="'+(L*S+80)+'" height="'+(11.5*S)+'" class="e-earth"/>');
+  rect(0,46,-10,0.5,'e-under');
+  var rooms={
+   cellar:[['PARKING',0,33.6],['STAIR / LIFT',33.6,46]],
+   gf:[['OPD-3',0,11.7],['WAITING',11.7,32.6],['STAIR / P.LIFT',32.6,46]],
+   ff:[['SUITE-04 / 05',0,25.75],['CORRIDOR',25.75,32.75],['STAIR / P.LIFT',32.75,46]],
+   sf:[['TOILET / DR',0,15.4],['PASSAGE',15.4,23.8],['WAITING',23.8,31],['STAIR / P.LIFT',31,46]],
+   tf:[['CSSD / PRE-OP',0,23.8],['CORRIDOR',23.8,31],['STAIR / P.LIFT',31,46]]
+  };
+  var yr={cellar:[-10,-0.4],gf:[0.5,11.6],ff:[12.5,22.6],sf:[23.5,33.6],tf:[34.5,44.6]};
+  Object.keys(rooms).forEach(function(k){
+    var r=yr[k];
+    rooms[k].forEach(function(q,i){
+      if(i>0)line(q[1],r[0],q[1],r[1],'e-thin');
+      var core=q[0].indexOf('STAIR')===0,mid=core?35.7:(q[1]+q[2])/2,my=(r[0]+r[1])/2;
+      text(X(mid),Y(my)+3,core?'LIFT':q[0],'e-small',' text-anchor="middle"');
+    });
+  });
+  /* cut slabs and walls */
+  [-10,0.5,12.5,23.5,34.5,45.5].forEach(function(y){rect(-0.4,46.4,y-0.9,y,'e-cut')});
+  rect(-0.5,0.4,-10,45.5,'e-cut');rect(45.6,46.5,-10,45.5,'e-cut');
+  /* parapet, roof block, lift shaft, tank */
+  rect(-0.5,0.4,ROOF,PARA,'e-cut');rect(45.6,46.5,ROOF,PARA,'e-cut');
+  rect(32,46.5,ROOF,MUM,'e-wall');rect(31.7,46.8,MUM-0.9,MUM,'e-cut');
+  text(X(39),Y(50.3),'LIFT M/R','e-small',' text-anchor="middle"');
+  rect(32.8,38.6,-10.8,MUM-0.9,'e-thin');
+  var lf=[[-10,0.5],[0.5,12.5],[12.5,23.5],[23.5,34.5],[34.5,45.5]];
+  /* stair flights: two flights and a landing per storey */
+  lf.forEach(function(p,i){ if(i===0)return;
+    var y0=p[0],y1=p[1],mid=y0+(y1-y0)/2;
+    line(39,y0,45,mid,'e-thin');line(45,mid,45.6,mid,'e-thin');line(45.6,mid-0.01,39.6,y1-0.9,'e-thin');
+  });
+  line(39,-10,45,-4.5,'e-thin');line(45,-4.5,45.6,-4.5,'e-thin');line(45.6,-4.5,39.6,0,'e-thin');
+  /* levels and dims */
+  var rx=mL+L*S+60;
+  [[-10,'CELLAR FLOOR'],[0.5,'GROUND FLOOR (NPT)'],[12.5,'FIRST FLOOR'],[23.5,'SECOND FLOOR'],[34.5,'THIRD FLOOR'],[ROOF,'TERRACE'],[PARA,'PARAPET TOP'],[MUM,'LIFT M/R TOP']].forEach(function(l){
+    var y=Y(l[0]);o.push('<line x1="'+(rx-60)+'" y1="'+y+'" x2="'+(rx+10)+'" y2="'+y+'" class="e-lvl"/>');
+    o.push('<path d="M'+(rx+10)+' '+y.toFixed(1)+' l8 -9 h-16 z" class="e-tri"/>');
+    text(rx+24,y-2,lv(l[0]),'e-lab');text(rx+24,y+10,l[1],'e-small');
+  });
+  o.push('<line x1="'+(mL-60)+'" y1="'+Y(0)+'" x2="'+(mL+L*S+60)+'" y2="'+Y(0)+'" class="e-gl"/>');
+  text(mL,34,'SECTION A-A','e-title');text(mL,54,'North to south through passenger lift and stair core','e-sub');
+  text(mL,H-24,'NORTH (PLOT EDGE)','e-small');text(mL+L*S,H-24,'SOUTH','e-small',' text-anchor="end"');
+  text(mL+L*S/2,Y(-10.8)+26,'46\'-0" overall depth','e-dim',' text-anchor="middle"');
+  o.push('</svg>');
+  return o.join('');
+}
+$('#secHost').innerHTML=sectionSVG();
+
+/* ---------- legend and info ---------- */
+$('#legend').innerHTML=Object.keys(KIND).map(function(k){return '<li><span class="sw" style="background:#'+('000000'+KIND[k][1].toString(16)).slice(-6)+'"></span>'+KIND[k][0]+'</li>'}).join('');
+var totalBeds=FLOORS.reduce(function(a,f){return a+f.beds},0),totalArea=FLOORS.reduce(function(a,f){return a+f.area},0);
+function infoAll(){
+  $('#infoCard').innerHTML='<h2>Building facts</h2><table class="facts">'+
+   '<tr><td>Plot</td><td>5,208 sq ft</td></tr><tr><td>Storeys</td><td>Cellar + G+3</td></tr>'+
+   '<tr><td>Height above ground</td><td>'+fi(PARA)+'</td></tr><tr><td>Footprint</td><td>72\'-0" × 46\'-0"</td></tr>'+
+   '<tr><td>Built-up, all floors</td><td>'+totalArea.toLocaleString('en-IN')+' sft</td></tr><tr><td>Beds</td><td>'+totalBeds+'</td></tr></table>';
+}
+function infoFloor(f){
+  var n=(ROOMS[f.id]||[]).filter(function(r){return r[5]!=='circ'}).length;
+  $('#infoCard').innerHTML='<h2>'+f.name+' · sheet '+f.sheet+'</h2><table class="facts">'+
+   '<tr><td>Use</td><td>'+f.use+'</td></tr><tr><td>Built-up area</td><td>'+f.area.toLocaleString('en-IN')+' sft</td></tr>'+
+   '<tr><td>Bed capacity</td><td>'+f.beds+'</td></tr><tr><td>Floor level</td><td>'+lv(f.y0)+'</td></tr><tr><td>Rooms drawn</td><td>'+n+'</td></tr></table>';
+}
+infoAll();
+
+/* ---------- 3D ---------- */
+var stage=$('#stage'),THREE_OK=typeof THREE!=='undefined'&&THREE.OrbitControls;
+var mode='model',cur=null,renderer,scene,camera,controls,siteG,bldG,cellarG,planG,ground,pave,roadMat;
+var tween=null,floorSel='all',explode=14,showLabels=true,planBuilt=false,floorGroups={};
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function init3D(){
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.insertBefore(renderer.domElement,stage.firstChild);
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(38,1,1,2000);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=25;controls.maxDistance=420;controls.maxPolarAngle=Math.PI*0.499;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x6b7a80,0.55));
+  var sun=new THREE.DirectionalLight(0xffffff,0.72);sun.position.set(-90,120,70);sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,2048);var sc=sun.shadow.camera;sc.left=-130;sc.right=130;sc.top=130;sc.bottom=-130;sc.near=10;sc.far=420;sun.target.position.set(36,0,23);
+  scene.add(sun);scene.add(sun.target);
+  buildSite();buildBuilding();buildCellar();
+  applyTheme();
+  var ro=window.ResizeObserver?new ResizeObserver(resize):null;if(ro)ro.observe(stage);window.addEventListener('resize',resize);
+  resize();setCam('west',true);animate();
+}
+function resize(){if(!renderer)return;var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+
+var M={};
+function mat(c,o){var m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.85,metalness:0.02},o||{}));return m}
+function mats(){
+  M.wall=mat(0xe9edef);M.band=mat(0x2c343a,{roughness:.6});M.plinth=mat(0x9aa4a9);M.frame=mat(0x20272c,{roughness:.5});
+  M.glass=mat(0x3b8ea5,{roughness:.12,metalness:.35,transparent:true,opacity:.82});M.fin=mat(0xb4824f,{roughness:.7});
+  M.vent=mat(0x7b8890);M.roof=mat(0xaab2b6);M.tank=mat(0xb9c6cc);M.teal=mat(0x0e7886);
+}
+function B(g,x0,x1,y0,y1,z0,z1,m,cast){
+  var me=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);
+  me.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);me.castShadow=cast!==false;me.receiveShadow=true;g.add(me);return me}
+
+function buildSite(){
+  mats();
+  siteG=new THREE.Group();scene.add(siteG);
+  ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:0xc9d1cd,roughness:1,transparent:true}));
+  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;siteG.add(ground);
+  pave=new THREE.Mesh(new THREE.PlaneGeometry(88.5,59.5),new THREE.MeshStandardMaterial({color:0xb6beba,roughness:1,transparent:true}));
+  pave.rotation.x=-Math.PI/2;pave.position.set(31.75,0.03,22.75);pave.receiveShadow=true;siteG.add(pave);
+  roadMat=new THREE.MeshStandardMaterial({color:0x8d969b,roughness:1});
+  var road=new THREE.Mesh(new THREE.PlaneGeometry(26,260),roadMat);road.rotation.x=-Math.PI/2;road.position.set(-36,0.02,22);road.receiveShadow=true;siteG.add(road);
+  var dash=mat(0xf0f2f2);for(var z=-100;z<140;z+=12){B(siteG,-36.4,-35.6,0.03,0.06,z,z+6,dash,false)}
+  /* compound wall with a gate opening on the west frontage */
+  var cw=mat(0xd8dcdd);
+  B(siteG,-12.9,-12.1,0,5,-7,10,cw);B(siteG,-12.9,-12.1,0,5,25,52.5,cw);
+  B(siteG,-12.9,-11.5,0,6.5,9.2,10,M.band);B(siteG,-12.9,-11.5,0,6.5,25,25.8,M.band);
+  B(siteG,-12.5,76,0,5,-7.4,-6.6,cw);B(siteG,-12.5,76,0,5,52.1,52.9,cw);B(siteG,75.6,76.4,0,5,-7,52.5,cw);
+  /* transformer pad in the north-west corner */
+  B(siteG,-12.5,-2.5,0,0.4,-7,3,mat(0x9aa4a9));B(siteG,-10.5,-4.5,0.4,5,-5,1,mat(0x5f6b72));
+  /* trees */
+  var tr=mat(0x5a4632),lf=mat(0x3d7a4c);
+  [[-9,-3.5,2.6],[-9,50,2.6],[10,-4.2,2.1],[30,-4.2,2.1],[52,-4.2,2.1],[72,-4.2,2],[74,26,2],[74,49,2],[40,50,2],[60,50,2],[-24,-3,3],[-24,50,3]].forEach(function(t){
+    var tk=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.45,t[2]*1.6,6),tr);tk.position.set(t[0],t[2]*0.8,t[1]);tk.castShadow=true;siteG.add(tk);
+    var cn=new THREE.Mesh(new THREE.IcosahedronGeometry(t[2],1),lf);cn.position.set(t[0],t[2]*2.1,t[1]);cn.castShadow=true;cn.receiveShadow=true;siteG.add(cn)});
+}
+
+function opening(g,face,id,o){
+  var f0=FLV[id],y0=f0+o.s,y1=f0+o.h,t=o.t||'glass',pz=o.pz||0,a=o.a,b=o.b;
+  function sl(a0,a1,yy0,yy1,o0,o1,m){
+    if(face==='W')B(g,-o1,-o0,yy0,yy1,a0,a1,m,false);
+    else if(face==='E')B(g,SW+o0,SW+o1,yy0,yy1,a0,a1,m,false);
+    else if(face==='N')B(g,a0,a1,yy0,yy1,pz-o1,pz-o0,m,false);
+    else B(g,a0,a1,yy0,yy1,SD+o0,SD+o1,m,false)}
+  sl(a,b,y0,y1,0,0.3,M.frame);
+  if(t==='vent'){
+    sl(a+0.3,b-0.3,y0+0.3,y1-0.3,0,0.4,M.vent);
+    for(var k=1;k<5;k++){var yy=y0+0.3+(y1-y0-0.6)*k/5;sl(a+0.3,b-0.3,yy-0.07,yy+0.07,0,0.5,M.frame)}
+  }else{
+    sl(a+0.3,b-0.3,y0+0.3,y1-0.3,0,0.45,M.glass);
+    var n=Math.max(1,Math.round((b-a)/(t==='curtain'?3:4.5)));
+    for(var j=1;j<n;j++){var xx=a+(b-a)*j/n;sl(xx-0.08,xx+0.08,y0,y1,0,0.5,M.frame)}
+    if(t==='door'){sl(a,b,y1-0.6,y1,0,0.55,M.frame)}
+  }
+}
+function signTexture(){
+  var c=document.createElement('canvas');c.width=2048;c.height=150;var x=c.getContext('2d');
+  x.fillStyle='#2c343a';x.fillRect(0,0,2048,150);x.fillStyle='#ffffff';x.font='600 86px "IBM Plex Sans",system-ui,sans-serif';
+  x.textAlign='center';x.textBaseline='middle';
+  if(x.letterSpacing!==undefined)x.letterSpacing='8px';
+  x.fillText('SHRIPRIYA SUPER SPECIALITY HOSPITAL',1024,78);
+  var t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+function buildBuilding(){
+  bldG=new THREE.Group();scene.add(bldG);
+  var order=['gf','ff','sf','tf'];
+  order.forEach(function(id){
+    var y0=id==='gf'?0:FLV[id],y1=TOPL[id];
+    B(bldG,0,SW,y0,y1-0.9,0,SD,M.wall);
+    B(bldG,-0.35,SW+0.35,y1-0.9,y1,-0.35,SD+0.35,M.band);
+  });
+  B(bldG,-0.2,SW+0.2,0,1.2,-0.2,SD+0.2,M.plinth);
+  /* third floor bays on the north */
+  [[3.7,20.3],[39.5,60]].forEach(function(r){B(bldG,r[0],r[1],33.6,44.6,-4,0,M.wall);B(bldG,r[0]-0.35,r[1]+0.35,44.6,45.5,-4.35,0,M.band);B(bldG,r[0],r[1],33.4,34.5,-4,0,M.band)});
+  /* roof */
+  B(bldG,0,SW,ROOF,ROOF+0.06,0,SD,M.roof,false);
+  B(bldG,-0.35,SW+0.35,ROOF,PARA,-0.35,0.45,M.wall);B(bldG,-0.35,SW+0.35,ROOF,PARA,SD-0.45,SD+0.35,M.wall);
+  B(bldG,SW-0.45,SW+0.35,ROOF,PARA,0,SD,M.wall);
+  B(bldG,-0.4,0.5,ROOF,PARA,0,SD,M.band);
+  B(bldG,-0.4,SW+0.4,PARA-0.4,PARA,-0.4,0.5,M.band);B(bldG,-0.4,SW+0.4,PARA-0.4,PARA,SD-0.5,SD+0.4,M.band);B(bldG,SW-0.5,SW+0.4,PARA-0.4,PARA,0,SD,M.band);
+  var sign=new THREE.Mesh(new THREE.PlaneGeometry(36,2.5),new THREE.MeshBasicMaterial({map:signTexture()}));
+  sign.rotation.y=-Math.PI/2;sign.position.set(-0.52,ROOF+1.5,23);bldG.add(sign);
+  /* roof block, tank */
+  B(bldG,20,46,ROOF,MUM,32,SD,M.wall);B(bldG,19.7,46.3,MUM-0.9,MUM,31.7,SD+0.3,M.band);
+  [[52,40],[57.5,40]].forEach(function(p){var c=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.1,3.6,20),M.tank);c.position.set(p[0],ROOF+1.4+1.8,p[1]);c.castShadow=true;bldG.add(c);
+    [[-1.4,-1.4],[1.4,-1.4],[-1.4,1.4],[1.4,1.4]].forEach(function(q){B(bldG,p[0]+q[0]-0.12,p[0]+q[0]+0.12,ROOF,ROOF+1.4,p[1]+q[1]-0.12,p[1]+q[1]+0.12,M.band)})});
+  /* openings */
+  ['W','E','N','S'].forEach(function(face){order.forEach(function(id){(OP[face][id]||[]).forEach(function(o){opening(bldG,face,id,o)})})});
+  /* west fins over the upper floors */
+  for(var z=1.5;z<=44.6;z+=2.5){B(bldG,-1.6,-0.05,11.6,ROOF,z-0.18,z+0.18,M.fin)}
+  /* entry porch, emergency canopy, step */
+  B(bldG,-9,0,10.2,11.0,11,26,M.band);B(bldG,-8.7,-8,0,10.2,11.3,12,M.band);B(bldG,-8.7,-8,0,10.2,25,25.7,M.band);
+  B(bldG,-9,0,10.9,11.1,11,26,M.teal,false);
+  B(bldG,-3,0,0,0.5,12,25,M.plinth);B(bldG,-7,0,9.8,10.5,28,45,M.band);B(bldG,-6.7,-6.1,0,9.8,28.3,28.9,M.band);B(bldG,-6.7,-6.1,0,9.8,44.2,44.8,M.band);
+  B(bldG,-7,0,0,0.05,28,45,M.plinth,false);
+}
+function buildCellar(){
+  cellarG=new THREE.Group();cellarG.visible=false;scene.add(cellarG);
+  var shell=mat(0x8d99a0,{transparent:true,opacity:.42,side:THREE.DoubleSide});
+  B(cellarG,0,SW,-10,0.5,0,SD,shell,false);
+  B(cellarG,0,SW,-10.8,-10,0,SD,mat(0x7b878d));
+  B(cellarG,0,SW,-10,0.4,33.6,SD,mat(0x6f7b82));
+  var pk=mat(0xf0f2f2);for(var x=4;x<70;x+=9){B(cellarG,x,x+0.2,-9.95,-9.9,2,30,pk,false)}
+}
+
+function applyTheme(){
+  if(!scene)return;
+  var st=css('--stage')||'#dde7eb';scene.background=new THREE.Color(st);
+  ground.material.color.set(css('--g-ground')||'#c9d1cd');pave.material.color.set(css('--g-pave')||'#b6beba');roadMat.color.set(css('--g-road')||'#8d969b');
+}
+if(window.matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');(mq.addEventListener?mq.addEventListener.bind(mq,'change'):mq.addListener.bind(mq))(function(){applyTheme()})}
+new MutationObserver(function(){applyTheme()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- cameras ---------- */
+var CAMS={
+ west:{p:[-108,26,23],t:[36,22,23]},aerial:{p:[-88,78,104],t:[34,18,22]},south:{p:[36,26,138],t:[36,22,23]},
+ east:{p:[200,26,23],t:[36,22,23]},north:{p:[36,26,-92],t:[36,22,23]},top:{p:[36,210,24],t:[36,0,23]}
+};
+var CAMLAB={west:'WEST = FRONT',aerial:'AERIAL FROM NORTH-WEST',south:'SOUTH VIEW',east:'EAST VIEW',north:'NORTH VIEW',top:'TOP VIEW'};
+function goto3(p,t,instant){
+  if(instant||RM){camera.position.set(p[0],p[1],p[2]);controls.target.set(t[0],t[1],t[2]);controls.update();tween=null;return}
+  tween={t0:performance.now(),d:700,p0:camera.position.clone(),q0:controls.target.clone(),p1:new THREE.Vector3(p[0],p[1],p[2]),q1:new THREE.Vector3(t[0],t[1],t[2])};
+}
+function setCam(k,instant){var c=CAMS[k];goto3(c.p,c.t,instant);$$('[data-cam]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cam===k?'true':'false')});$('#badge').textContent=CAMLAB[k]}
+$$('[data-cam]').forEach(function(b){b.addEventListener('click',function(){if(THREE_OK)setCam(b.dataset.cam)})});
+$('#xray').addEventListener('click',function(){
+  var on=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',on);
+  if(!THREE_OK)return;cellarG.visible=on;ground.material.opacity=on?0.22:1;pave.material.opacity=on?0.22:1;
+  ground.material.depthWrite=!on;pave.material.depthWrite=!on});
+
+/* ---------- 3D plan ---------- */
+function label(text,w){
+  var c=document.createElement('canvas');c.width=512;c.height=128;var x=c.getContext('2d');
+  var fs=62;x.font='600 '+fs+'px "IBM Plex Sans",system-ui,sans-serif';var tw=x.measureText(text).width;
+  if(tw>486){fs=Math.floor(fs*486/tw);x.font='600 '+fs+'px "IBM Plex Sans",system-ui,sans-serif'}
+  x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=11;x.strokeStyle='rgba(255,255,255,.92)';x.strokeText(text,256,64);
+  x.fillStyle='#14202a';x.fillText(text,256,64);
+  var tex=new THREE.CanvasTexture(c);tex.anisotropy=4;
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+  var sw=Math.max(7,Math.min(w,17));sp.scale.set(sw,sw/4,1);return sp}
+function buildPlan(){
+  planG=new THREE.Group();planG.visible=false;scene.add(planG);
+  var edge=new THREE.LineBasicMaterial({color:0x1b2428,transparent:true,opacity:.55});
+  FLOORS.forEach(function(f){
+    var g=new THREE.Group();g.userData.labels=[];planG.add(g);floorGroups[f.id]=g;
+    B(g,-0.5,SW+0.5,f.y0-0.8,f.y0,-0.5,SD+0.5,mat(0x59656b));
+    if(f.id==='tf'){B(g,3.2,20.8,f.y0-0.8,f.y0,-4.5,-0.4,mat(0x59656b));B(g,39,60.5,f.y0-0.8,f.y0,-4.5,-0.4,mat(0x59656b))}
+    ROOMS[f.id].forEach(function(r){
+      var h=r[6]||3,col=KIND[r[5]][1];
+      var me=B(g,r[1]+0.12,r[1]+r[3]-0.12,f.y0,f.y0+h,r[2]+0.12,r[2]+r[4]-0.12,mat(col),true);
+      var eg=new THREE.LineSegments(new THREE.EdgesGeometry(me.geometry),edge);eg.position.copy(me.position);g.add(eg);
+      var sp=label(r[0],r[3]*0.98);sp.position.set(r[1]+r[3]/2,f.y0+h+0.5,r[2]+r[4]/2);g.add(sp);g.userData.labels.push(sp);
+    });
+  });
+  planBuilt=true;
+}
+function layoutPlan(instant){
+  FLOORS.forEach(function(f,i){
+    var g=floorGroups[f.id];if(!g)return;
+    var show=floorSel==='all'||floorSel===f.id;g.visible=show;
+    g.position.y=floorSel==='all'?i*explode:0;
+    g.userData.labels.forEach(function(s){s.visible=showLabels});
+  });
+}
+function planCamera(instant){
+  if(floorSel==='all'){goto3([-105,150,178],[36,20+explode*1.2,23],instant)}
+  else{var f=FLOORS.filter(function(x){return x.id===floorSel})[0];goto3([-18,f.y0+78,98],[36,f.y0,22],instant)}
+}
+var fc=$('#floorChips');
+[{id:'all',short:'All floors'}].concat(FLOORS).forEach(function(f){
+  var b=document.createElement('button');b.className='chip';b.textContent=f.short;b.dataset.fl=f.id;b.setAttribute('aria-pressed',f.id==='all'?'true':'false');
+  b.addEventListener('click',function(){
+    floorSel=f.id;$$('[data-fl]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.fl===f.id?'true':'false')});
+    if(f.id==='all')infoAll();else infoFloor(f);
+    if(THREE_OK){layoutPlan();planCamera()}});
+  fc.appendChild(b)});
+$('#explode').addEventListener('input',function(){explode=+this.value;if(THREE_OK){layoutPlan();if(floorSel==='all')planCamera(true)}});
+$('#labels').addEventListener('click',function(){showLabels=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',showLabels);if(THREE_OK)layoutPlan()});
+
+/* ---------- loop ---------- */
+function animate(){
+  requestAnimationFrame(animate);
+  if(mode!=='model'&&mode!=='plan3d')return;
+  if(tween){var k=Math.min(1,(performance.now()-tween.t0)/tween.d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.q0,tween.q1,e);if(k>=1)tween=null}
+  controls.update();renderer.render(scene,camera)}
+
+/* ---------- tabs ---------- */
+function setView(v){
+  if(['model','plan3d','elevations','section'].indexOf(v)<0)v='model';
+  mode=v==='plan3d'?'plan3d':v;
+  var is3=v==='model'||v==='plan3d';
+  $('#view-stage').hidden=!is3;$('#view-elevations').hidden=v!=='elevations';$('#view-section').hidden=v!=='section';
+  $('#tools-model').hidden=v!=='model';$('#tools-plan').hidden=v!=='plan3d';
+  $$('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.view===v?'true':'false')});
+  if(is3&&THREE_OK){
+    if(v==='plan3d'){
+      if(!planBuilt)buildPlan();
+      siteG.visible=false;bldG.visible=false;cellarG.visible=false;planG.visible=true;layoutPlan();planCamera(false);
+      floorSel==='all'?infoAll():infoFloor(FLOORS.filter(function(x){return x.id===floorSel})[0]);
+      $('#badge').textContent='3D PLAN · PLAN NORTH AWAY FROM YOU';
+    }else{
+      siteG.visible=true;bldG.visible=true;if(planG)planG.visible=false;cellarG.visible=$('#xray').getAttribute('aria-pressed')==='true';infoAll();
+      var cur=$$('[data-cam]').filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0];setCam(cur?cur.dataset.cam:'west');
+    }
+    setTimeout(resize,0);
+  }
+  try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}
+}
+$$('.tabs button').forEach(function(b){b.addEventListener('click',function(){setView(b.dataset.view)})});
+window.addEventListener('hashchange',function(){setView(location.hash.replace('#',''))});
+
+if(THREE_OK){try{init3D()}catch(e){THREE_OK=false;stage.insertAdjacentHTML('beforeend','<div class="msg">The 3D view could not start in this browser. The elevations and section still work.</div>')}}
+else{stage.insertAdjacentHTML('beforeend','<div class="msg">The 3D library did not load. The elevations and section still work.</div>')}
+showElev('W');
+setView(location.hash.replace('#','')||'model');
+})();
+</script>
