@@ -106,6 +106,7 @@ svg.elev{display:block;width:100%;height:auto;min-width:640px}
   <div class="tabs" role="tablist" aria-label="Views">
     <button role="tab" id="t-model" aria-selected="true" data-view="model">3D model</button>
     <button role="tab" id="t-plan" aria-selected="false" data-view="plan3d">3D plan</button>
+    <button role="tab" id="t-e3" aria-selected="false" data-view="elev3d">3D elevation</button>
     <button role="tab" id="t-elev" aria-selected="false" data-view="elevations">Elevations</button>
     <button role="tab" id="t-sec" aria-selected="false" data-view="section">Section</button>
   </div>
@@ -129,6 +130,14 @@ svg.elev{display:block;width:100%;height:auto;min-width:640px}
       <div class="grp" id="floorChips"><span class="lbl">Floor</span></div>
       <div class="grp"><label class="lbl" for="explode">Spread</label><input type="range" id="explode" min="0" max="40" value="14"></div>
       <div class="grp"><button class="chip" id="labels" aria-pressed="true">Room labels</button></div>
+    </div>
+    <div class="tools" id="tools-e3" hidden>
+      <div class="grp"><span class="lbl">3D elevation</span>
+        <button class="chip" data-e3="W" aria-pressed="true">West (front)</button>
+        <button class="chip" data-e3="S" aria-pressed="false">South</button>
+        <button class="chip" data-e3="E" aria-pressed="false">East</button>
+        <button class="chip" data-e3="N" aria-pressed="false">North</button>
+      </div>
     </div>
     <div class="stage" id="stage">
       <div class="badge" id="badge">WEST = FRONT</div>
@@ -408,7 +417,7 @@ infoAll();
 /* ---------- 3D ---------- */
 var stage=$('#stage'),THREE_OK=typeof THREE!=='undefined'&&THREE.OrbitControls;
 var mode='model',cur=null,renderer,scene,camera,controls,siteG,bldG,cellarG,planG,ground,pave,roadMat;
-var tween=null,floorSel='all',explode=14,showLabels=true,planBuilt=false,floorGroups={};
+var ortho,fill,active,treesG,cw,tween=null,floorSel='all',explode=14,showLabels=true,planBuilt=false,floorGroups={};
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function init3D(){
@@ -418,6 +427,8 @@ function init3D(){
   stage.insertBefore(renderer.domElement,stage.firstChild);
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(38,1,1,2000);
+  ortho=new THREE.OrthographicCamera(-60,60,36,-36,-600,900);active=camera;
+  fill=new THREE.DirectionalLight(0xffffff,0.55);fill.visible=false;scene.add(fill);
   controls=new THREE.OrbitControls(camera,renderer.domElement);
   controls.enableDamping=true;controls.dampingFactor=0.08;controls.minDistance=25;controls.maxDistance=420;controls.maxPolarAngle=Math.PI*0.499;
   scene.add(new THREE.HemisphereLight(0xffffff,0x6b7a80,0.55));
@@ -429,7 +440,7 @@ function init3D(){
   var ro=window.ResizeObserver?new ResizeObserver(resize):null;if(ro)ro.observe(stage);window.addEventListener('resize',resize);
   resize();setCam('west',true);animate();
 }
-function resize(){if(!renderer)return;var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function resize(){if(!renderer)return;var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();ortho.left=-36*w/h;ortho.right=36*w/h;ortho.updateProjectionMatrix()}
 
 var M={};
 function mat(c,o){var m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.85,metalness:0.02},o||{}));return m}
@@ -453,17 +464,18 @@ function buildSite(){
   var road=new THREE.Mesh(new THREE.PlaneGeometry(26,260),roadMat);road.rotation.x=-Math.PI/2;road.position.set(-36,0.02,22);road.receiveShadow=true;siteG.add(road);
   var dash=mat(0xf0f2f2);for(var z=-100;z<140;z+=12){B(siteG,-36.4,-35.6,0.03,0.06,z,z+6,dash,false)}
   /* compound wall with a gate opening on the west frontage */
-  var cw=mat(0xd8dcdd);
+  cw=mat(0xd8dcdd);
   B(siteG,-12.9,-12.1,0,5,-7,10,cw);B(siteG,-12.9,-12.1,0,5,25,52.5,cw);
   B(siteG,-12.9,-11.5,0,6.5,9.2,10,M.band);B(siteG,-12.9,-11.5,0,6.5,25,25.8,M.band);
   B(siteG,-12.5,76,0,5,-7.4,-6.6,cw);B(siteG,-12.5,76,0,5,52.1,52.9,cw);B(siteG,75.6,76.4,0,5,-7,52.5,cw);
   /* transformer pad in the north-west corner */
   B(siteG,-12.5,-2.5,0,0.4,-7,3,mat(0x9aa4a9));B(siteG,-10.5,-4.5,0.4,5,-5,1,mat(0x5f6b72));
   /* trees */
+  treesG=new THREE.Group();siteG.add(treesG);
   var tr=mat(0x5a4632),lf=mat(0x3d7a4c);
   [[-9,-3.5,2.6],[-9,50,2.6],[10,-4.2,2.1],[30,-4.2,2.1],[52,-4.2,2.1],[72,-4.2,2],[74,26,2],[74,49,2],[40,50,2],[60,50,2],[-24,-3,3],[-24,50,3]].forEach(function(t){
-    var tk=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.45,t[2]*1.6,6),tr);tk.position.set(t[0],t[2]*0.8,t[1]);tk.castShadow=true;siteG.add(tk);
-    var cn=new THREE.Mesh(new THREE.IcosahedronGeometry(t[2],1),lf);cn.position.set(t[0],t[2]*2.1,t[1]);cn.castShadow=true;cn.receiveShadow=true;siteG.add(cn)});
+    var tk=new THREE.Mesh(new THREE.CylinderGeometry(0.35,0.45,t[2]*1.6,6),tr);tk.position.set(t[0],t[2]*0.8,t[1]);tk.castShadow=true;treesG.add(tk);
+    var cn=new THREE.Mesh(new THREE.IcosahedronGeometry(t[2],1),lf);cn.position.set(t[0],t[2]*2.1,t[1]);cn.castShadow=true;cn.receiveShadow=true;treesG.add(cn)});
 }
 
 function opening(g,face,id,o){
@@ -548,8 +560,8 @@ var CAMS={
 };
 var CAMLAB={west:'WEST = FRONT',aerial:'AERIAL FROM NORTH-WEST',south:'SOUTH VIEW',east:'EAST VIEW',north:'NORTH VIEW',top:'TOP VIEW'};
 function goto3(p,t,instant){
-  if(instant||RM){camera.position.set(p[0],p[1],p[2]);controls.target.set(t[0],t[1],t[2]);controls.update();tween=null;return}
-  tween={t0:performance.now(),d:700,p0:camera.position.clone(),q0:controls.target.clone(),p1:new THREE.Vector3(p[0],p[1],p[2]),q1:new THREE.Vector3(t[0],t[1],t[2])};
+  if(instant||RM){active.position.set(p[0],p[1],p[2]);controls.target.set(t[0],t[1],t[2]);controls.update();tween=null;return}
+  tween={t0:performance.now(),d:700,p0:active.position.clone(),q0:controls.target.clone(),p1:new THREE.Vector3(p[0],p[1],p[2]),q1:new THREE.Vector3(t[0],t[1],t[2])};
 }
 function setCam(k,instant){var c=CAMS[k];goto3(c.p,c.t,instant);$$('[data-cam]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.cam===k?'true':'false')});$('#badge').textContent=CAMLAB[k]}
 $$('[data-cam]').forEach(function(b){b.addEventListener('click',function(){if(THREE_OK)setCam(b.dataset.cam)})});
@@ -557,6 +569,16 @@ $('#xray').addEventListener('click',function(){
   var on=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',on);
   if(!THREE_OK)return;cellarG.visible=on;ground.material.opacity=on?0.22:1;pave.material.opacity=on?0.22:1;
   ground.material.depthWrite=!on;pave.material.depthWrite=!on});
+
+/* ---------- 3D elevation: orthographic, straight-on views of the model ---------- */
+function useCam(c){active=c;controls.object=c}
+var E3={W:{p:[-260,22,23],t:[36,22,23],l:'3D WEST ELEVATION (FRONT)'},S:{p:[36,22,300],t:[36,22,23],l:'3D SOUTH ELEVATION'},
+ E:{p:[340,22,23],t:[36,22,23],l:'3D EAST ELEVATION'},N:{p:[36,22,-250],t:[36,22,23],l:'3D NORTH ELEVATION'}};
+function setE3(k){
+  var c=E3[k];ortho.zoom=1;ortho.updateProjectionMatrix();goto3(c.p,c.t,true);fill.position.set(c.p[0],c.p[1]+40,c.p[2]);fill.target.position.set(c.t[0],c.t[1],c.t[2]);scene.add(fill.target);
+  $$('[data-e3]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.e3===k?'true':'false')});$('#badge').textContent=c.l;
+}
+$$('[data-e3]').forEach(function(b){b.addEventListener('click',function(){if(THREE_OK)setE3(b.dataset.e3)})});
 
 /* ---------- 3D plan ---------- */
 function label(text,w){
@@ -610,21 +632,23 @@ $('#labels').addEventListener('click',function(){showLabels=this.getAttribute('a
 /* ---------- loop ---------- */
 function animate(){
   requestAnimationFrame(animate);
-  if(mode!=='model'&&mode!=='plan3d')return;
+  if(mode!=='model'&&mode!=='plan3d'&&mode!=='elev3d')return;
   if(tween){var k=Math.min(1,(performance.now()-tween.t0)/tween.d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-    camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.q0,tween.q1,e);if(k>=1)tween=null}
-  controls.update();renderer.render(scene,camera)}
+    active.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.q0,tween.q1,e);if(k>=1)tween=null}
+  controls.update();renderer.render(scene,active)}
 
 /* ---------- tabs ---------- */
 function setView(v){
-  if(['model','plan3d','elevations','section'].indexOf(v)<0)v='model';
-  mode=v==='plan3d'?'plan3d':v;
-  var is3=v==='model'||v==='plan3d';
+  if(['model','plan3d','elev3d','elevations','section'].indexOf(v)<0)v='model';
+  mode=v;
+  var is3=v==='model'||v==='plan3d'||v==='elev3d';
   $('#view-stage').hidden=!is3;$('#view-elevations').hidden=v!=='elevations';$('#view-section').hidden=v!=='section';
-  $('#tools-model').hidden=v!=='model';$('#tools-plan').hidden=v!=='plan3d';
+  $('#tools-model').hidden=v!=='model';$('#tools-e3').hidden=v!=='elev3d';$('#tools-plan').hidden=v!=='plan3d';
   $$('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.view===v?'true':'false')});
   if(is3&&THREE_OK){
-    if(v==='plan3d'){
+    useCam(v==='elev3d'?ortho:camera);controls.enableRotate=v!=='elev3d';treesG.visible=v!=='elev3d';siteG.traverse(function(m){if(m.material===cw)m.visible=v!=='elev3d'});fill.visible=v==='elev3d';
+    if(v==='elev3d'){siteG.visible=true;bldG.visible=true;if(planG)planG.visible=false;cellarG.visible=false;infoAll();var ce=$$('[data-e3]').filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0];setE3(ce?ce.dataset.e3:'W',true)}
+    else if(v==='plan3d'){
       if(!planBuilt)buildPlan();
       siteG.visible=false;bldG.visible=false;cellarG.visible=false;planG.visible=true;layoutPlan();planCamera(false);
       floorSel==='all'?infoAll():infoFloor(FLOORS.filter(function(x){return x.id===floorSel})[0]);
