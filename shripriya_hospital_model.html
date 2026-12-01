@@ -106,6 +106,7 @@ svg.elev{display:block;width:100%;height:auto;min-width:640px}
   <div class="tabs" role="tablist" aria-label="Views">
     <button role="tab" id="t-model" aria-selected="true" data-view="model">3D model</button>
     <button role="tab" id="t-plan" aria-selected="false" data-view="plan3d">3D plan</button>
+    <button role="tab" id="t-int" aria-selected="false" data-view="interiors">Interiors</button>
     <button role="tab" id="t-e3" aria-selected="false" data-view="elev3d">3D elevation</button>
     <button role="tab" id="t-elev" aria-selected="false" data-view="elevations">Elevations</button>
     <button role="tab" id="t-sec" aria-selected="false" data-view="section">Section</button>
@@ -145,9 +146,10 @@ svg.elev{display:block;width:100%;height:auto;min-width:640px}
     </div>
     <div class="cards">
       <div class="card" id="infoCard"></div>
+      <div class="card" id="designCard" hidden></div>
       <div class="card"><h2>Colour key (3D plan)</h2><ul class="legend" id="legend"></ul></div>
       <div class="card"><h2>What is assumed</h2>
-        <p class="note">The sheets give plans only. I assumed floor-to-floor heights of 12'-0" (ground) and 11'-0" above, a 3'-0" parapet, a lift and stair headroom block on the roof, and a vertical-fin sun screen on the west face. Window positions follow the room layout. North and south bays are shown at their plan depth. The site is not flat: the 18 m west road is the datum (±0'-0") and the 9 m north road is 5'-0" lower. I assumed the plot falls evenly from the datum at 12'-0" inside the north wall to the north road level at the north boundary, so about 3'-2" of the cellar wall shows on the north face. The cellar is entered by a 12'-0" wide ramp in the north-east corner, from the north road at 1:8. That is steeper than the 1:10 on the sheets, and headroom under the ground-floor slab is only about 5'-6" at the wall, so this needs a structural fix.</p>
+        <p class="note">The sheets give plans only. I assumed floor-to-floor heights of 12'-0" (ground) and 11'-0" above, a 3'-0" parapet, a lift and stair headroom block on the roof, and a vertical-fin sun screen on the west face. Window positions follow the room layout. North and south bays are shown at their plan depth. The site is not flat. The 18 m west road is flat and is the datum (±0'-0"). The 9 m north road leaves it at that level and falls eastward to -5'-0" at the east end of the plot. I assumed the plot drops from the datum at 12'-0" inside the north wall to the north road level at the boundary, so the cellar wall shows 0'-5" at the north-west and about 3'-0" at the north-east. The cellar is entered by a 12'-0" wide ramp in the north-east corner at about 1:7. That is steeper than the 1:10 on the sheets, and headroom under the ground-floor slab is only about 5'-0" at the wall, so this needs a structural fix.</p>
       </div>
     </div>
   </section>
@@ -263,8 +265,11 @@ function elevSVG(key){
   o.push('<defs><pattern id="hat'+key+'" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--e-line)" stroke-opacity=".22" stroke-width="1"/></pattern></defs>');
   /* ground and cellar */
   /* ground profile: west road is datum 0'-0"; the plot falls to the north road at -5'-0" */
-  function th(z){return -5*Math.max(0,Math.min(1,(12-z)/19))}
-  var tp=(key==='W'||key==='E')?[[-5.5,th(-5.5)],[0,th(0)],[12,0],[L+5.5,0]]:[[-5.5,key==='N'?th(0):0],[L+5.5,key==='N'?th(0):0]];
+  var terr,br;
+  if(key==='W'||key==='E'){var a0=RN(key==='W'?0:72);terr=function(p){return a0*Math.max(0,Math.min(1,(12-p)/19))};br=[-5.5,0,12,L+5.5]}
+  else if(key==='N'){terr=function(p){return RN(p)*0.6316};br=[-5.5,0,L,L+5.5]}
+  else{terr=function(){return 0};br=[-5.5,L+5.5]}
+  var tp=br.map(function(p){return [p,terr(p)]});
   function PT(q){return X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)}
   o.push('<path d="M'+PT(tp[0])+tp.slice(1).map(function(q){return ' L'+PT(q)}).join('')+' L'+X(tp[tp.length-1][0]).toFixed(1)+' '+Y(-11)+' L'+X(tp[0][0]).toFixed(1)+' '+Y(-11)+' Z" class="e-earth"/>');
   R(0,L,-10,0.5,'e-under');
@@ -306,12 +311,11 @@ function elevSVG(key){
   }
   /* ground line */
   /* cellar wall that stands above the falling ground */
-  var inb=tp.filter(function(q){return q[0]>0&&q[0]<L});
-  var wp=[[0,tp.length===4?th(0):tp[0][1]]].concat(inb,[[L,tp[tp.length-1][1]]]);
+  var wp=[0].concat(br.filter(function(p){return p>0&&p<L}),[L]).map(function(p){return [p,terr(p)]});
   o.push('<path d="M'+PT(wp[0])+wp.slice(1).map(function(q){return ' L'+PT(q)}).join('')+' L'+PT([L,0.5])+' L'+PT([0,0.5])+' Z" class="e-wall"/>');
   o.push('<path d="M'+PT(tp[0])+tp.slice(1).map(function(q){return ' L'+PT(q)}).join('')+'" class="e-gl" fill="none"/>');
-  if(key==='N'){R(59.5,71.5,-5.9,-0.4,'e-frame');T(X(65.5),Y(-2.4)+3,'RAMP','e-small',' text-anchor="middle" style="fill:#fff"')}
-  T(mL,72,key==='N'?'Ground at this wall -3\'-2" · north road -5\'-0" · west road ±0\'-0"':(key==='S'?'Ground at this wall ±0\'-0" (west road level)':'Ground falls from ±0\'-0" (west road) to -3\'-2" at the north end'),'e-sub');
+  if(key==='N'){R(59.5,71.5,RAMP.y0,-0.4,'e-frame');T(X(65.5),Y(-2.4)+3,'RAMP','e-small',' text-anchor="middle" style="fill:#fff"')}
+  T(mL,72,key==='N'?'North road falls from ±0\'-0" at the west end to -5\'-0" at the east end':(key==='S'?'Ground at this wall ±0\'-0" (west road level)':(key==='W'?'West road is flat at ±0\'-0" · ground dips slightly toward the north road':'Ground falls to -3\'-0" at the north-east corner · north road -5\'-0"')),'e-sub');
   /* dimension chain (left) */
   var cx=mL-70;
   RAW(cx,Y(-10),cx,Y(PARA),'e-dimline');
@@ -357,7 +361,7 @@ function sectionSVG(){
   function line(z0,y0,z1,y1,cls){o.push('<line x1="'+X(z0).toFixed(1)+'" y1="'+Y(y0).toFixed(1)+'" x2="'+X(z1).toFixed(1)+'" y2="'+Y(y1).toFixed(1)+'" class="'+cls+'"/>')}
   function text(x,y,t,cls,ex){o.push('<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" class="'+cls+'"'+(ex||'')+'>'+t+'</text>')}
   o.push('<svg class="elev" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Section A-A through the stair and lift core">');
-  var gp=[[-6.7,-5],[0,-3.16],[12,0],[L+6.7,0]];
+  var gp=[[-6.7,GH(34,-6.7)],[0,GH(34,0)],[12,0],[L+6.7,0]];
   o.push('<path d="M'+gp.map(function(q){return X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)}).join(' L')+' L'+X(L+6.7).toFixed(1)+' '+Y(-11.5)+' L'+X(-6.7).toFixed(1)+' '+Y(-11.5)+' Z" class="e-earth"/>');
   rect(0,46,-10,0.5,'e-under');
   var rooms={
@@ -399,7 +403,7 @@ function sectionSVG(){
     text(rx+24,y-2,lv(l[0]),'e-lab');text(rx+24,y+10,l[1],'e-small');
   });
   o.push('<path d="M'+gp.map(function(q){return X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)}).join(' L')+'" class="e-gl" fill="none"/>');
-  text(mL,72,'Ground falls from ±0\'-0" (west road) to -3\'-2" at the north wall; north road is -5\'-0"','e-sub');
+  text(mL,72,'Ground at this section dips to -1\'-8" at the north wall; north road falls from ±0\'-0" (west) to -5\'-0" (east)','e-sub');
   text(mL,34,'SECTION A-A','e-title');text(mL,54,'North to south through passenger lift and stair core','e-sub');
   text(mL,H-24,'NORTH (PLOT EDGE)','e-small');text(mL+L*S,H-24,'SOUTH','e-small',' text-anchor="end"');
   text(mL+L*S/2,Y(-10.8)+26,'46\'-0" overall depth','e-dim',' text-anchor="middle"');
@@ -414,7 +418,7 @@ var totalBeds=FLOORS.reduce(function(a,f){return a+f.beds},0),totalArea=FLOORS.r
 function infoAll(){
   $('#infoCard').innerHTML='<h2>Building facts</h2><table class="facts">'+
    '<tr><td>Plot</td><td>5,208 sq ft</td></tr><tr><td>Storeys</td><td>Cellar + G+3</td></tr>'+
-   '<tr><td>Height above west road</td><td>'+fi(PARA)+'</td></tr><tr><td>West road</td><td>18 m wide · ±0\'-0"</td></tr><tr><td>North road</td><td>9 m wide · -5\'-0"</td></tr><tr><td>Footprint</td><td>72\'-0" × 46\'-0"</td></tr>'+
+   '<tr><td>Height above west road</td><td>'+fi(PARA)+'</td></tr><tr><td>West road</td><td>18 m wide · flat ±0\'-0"</td></tr><tr><td>North road</td><td>9 m wide · ±0\'-0" to -5\'-0"</td></tr><tr><td>Footprint</td><td>72\'-0" × 46\'-0"</td></tr>'+
    '<tr><td>Built-up, all floors</td><td>'+totalArea.toLocaleString('en-IN')+' sft</td></tr><tr><td>Beds</td><td>'+totalBeds+'</td></tr></table>';
 }
 function infoFloor(f){
@@ -470,8 +474,21 @@ function mkQuad(x0,x1,z0,z1,y0,y1,m){
   g.setAttribute('position',new THREE.Float32BufferAttribute([x0,y0,z0,x1,y0,z0,x1,y1,z1,x0,y1,z1],3));
   g.setIndex([0,2,1,0,3,2]);g.computeVertexNormals();
   var me=new THREE.Mesh(g,m);me.receiveShadow=true;return me}
-/* basement ramp, north-east: 12'-0" wide at x 59.5..71.5, from the north road (-5'-0" at z = -7') down to the cellar floor (-10'-0") at 1:8 */
-var RAMP={x0:59.5,x1:71.5,zs:-7,ze:33,ys:-5,ye:-10};
+/* Levels: the west road is flat at 0'-0". The north road leaves the west road at that level and falls eastward to -5'-0" at the east end of the plot. */
+function RN(x){return -5*Math.max(0,Math.min(1,(x+12.5)/88.5))}
+function GH(x,z){return x<-12.5?0:RN(x)*Math.max(0,Math.min(1,(12-z)/19))}
+/* basement ramp, north-east: 12'-0" wide at x 59.5..71.5, from the north road level down to the cellar floor (-10'-0") */
+var RAMP={x0:59.5,x1:71.5,zs:-7,ze:33,ys:RN(65.5),ye:-10};
+RAMP.k=(RAMP.ys-RAMP.ye)/(RAMP.ze-RAMP.zs);RAMP.y0=RAMP.ys-RAMP.k*7;   /* y0 = ramp level at the north wall */
+/* terrain grid: heights from fn at every grid crossing, skipping cells for which skip returns true */
+function mkGrid(xs,zs,fn,m,skip){
+  var pos=[],idx=[],i,j;
+  for(j=0;j<zs.length;j++)for(i=0;i<xs.length;i++)pos.push(xs[i],fn(xs[i],zs[j]),zs[j]);
+  for(j=0;j<zs.length-1;j++)for(i=0;i<xs.length-1;i++){
+    if(skip&&skip(xs[i],xs[i+1],zs[j],zs[j+1]))continue;
+    var a=j*xs.length+i,b=a+1,c=a+xs.length+1,d=a+xs.length;idx.push(a,c,b,a,d,c)}
+  var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+  var me=new THREE.Mesh(g,m);me.receiveShadow=true;return me}
 function buildSite(){
   mats();
   siteG=new THREE.Group();scene.add(siteG);
@@ -482,27 +499,29 @@ function buildSite(){
   ground={material:gMat};pave={material:pMat};
   function quad(x0,x1,z0,z1,y0,y1,m){var me=mkQuad(x0,x1,z0,z1,y0,y1,m);siteG.add(me);return me}
   quad(-300,-12.5,-300,300,0,0,gMat);                      /* west road side, flat at datum */
-  quad(-12.5,300,-300,-7,-5,-5,gMat);quad(-12.5,59.5,-7,12,-5,0,gMat);quad(71.5,300,-7,12,-5,0,gMat);quad(-12.5,300,12,300,0,0,gMat);
-  quad(-12.5,59.5,-7,12,-4.97,0.03,pMat);quad(71.5,76,-7,12,-4.97,0.03,pMat);quad(-12.5,76,12,52.5,0.03,0.03,pMat);   /* plot paving */
+  var inTrench=function(x0,x1,z0,z1){return x0>=RAMP.x0-0.01&&x1<=RAMP.x1+0.01&&z0>=-7.01&&z1<=12.01};
+  quad(-300,-12.5,-300,300,0,0,gMat);                      /* west road side, flat at datum */
+  siteG.add(mkGrid([-12.5,59.5,71.5,76,300],[-300,-7,12,300],GH,gMat,inTrench));
+  siteG.add(mkGrid([-12.5,59.5,71.5,76],[-7,12,52.5],function(x,z){return GH(x,z)+0.03},pMat,inTrench));   /* plot paving */
   roadMat=new THREE.MeshStandardMaterial({color:0x8d969b,roughness:1});
   var rw=new THREE.Mesh(new THREE.PlaneGeometry(59,300),roadMat);rw.rotation.x=-Math.PI/2;rw.position.set(-42,0.02,0);rw.receiveShadow=true;siteG.add(rw);
-  var rn=new THREE.Mesh(new THREE.PlaneGeometry(142.5,29.5),roadMat);rn.rotation.x=-Math.PI/2;rn.position.set(58.75,-4.98,-21.75);rn.receiveShadow=true;siteG.add(rn);
+  siteG.add(mkGrid([-12.5,76,200],[-36.5,-7],function(x,z){return RN(x)+0.02},roadMat));   /* north road falls eastward */
   var dash=mat(0xf0f2f2);for(var z=-140;z<140;z+=12){B(siteG,-42.4,-41.6,0.03,0.06,z,z+6,dash,false)}
-  for(var x=-8;x<125;x+=12){B(siteG,x,x+6,-4.95,-4.92,-22.1,-21.4,dash,false)}
-  B(siteG,-12.9,-12.1,-5,0,-36.5,-7,mat(0xb8bfc2));      /* 5'-0" step between the two roads */
-  function gh(x,z){return x<-12.5?0:-5*Math.max(0,Math.min(1,(12-z)/19))}
+  for(var x=-8;x<125;x+=12){B(siteG,x,x+6,RN(x+3)+0.03,RN(x+3)+0.06,-22.1,-21.4,dash,false)}
+  var gh=GH;
   /* compound wall with a gate opening on the west frontage */
   cw=mat(0xd8dcdd);
-  B(siteG,-12.9,-12.1,-5,5,-7,10,cw);B(siteG,-12.9,-12.1,0,5,25,52.5,cw);   /* west wall doubles as retaining wall on the low side */
+  B(siteG,-12.9,-12.1,0,5,-7,10,cw);B(siteG,-12.9,-12.1,0,5,25,52.5,cw);
   B(siteG,-12.9,-11.5,0,6.5,9.2,10,M.band);B(siteG,-12.9,-11.5,0,6.5,25,25.8,M.band);
-  B(siteG,-12.5,59.5,-5,0,-7.4,-6.6,cw);B(siteG,71.5,76,-5,0,-7.4,-6.6,cw);
+  /* north wall follows the falling north road in 6 ft steps, with the ramp gate left open */
+  for(var wx=-12.5;wx<76;wx+=6){var wx1=Math.min(wx+6,76);if(wx>=RAMP.x0-0.01&&wx1<=RAMP.x1+0.01)continue;var wy=RN((wx+wx1)/2);B(siteG,wx,wx1,wy,wy+5,-7.4,-6.6,cw)}
   /* ramp trench in the north setback: deck, guard walls, gate posts */
-  var asph=mat(0x474f55);var rmp=mkQuad(RAMP.x0,RAMP.x1,-7,0,-5,-5-7/8,asph);siteG.add(rmp);
-  B(siteG,58.7,59.5,-6.6,-2.8,-7,0,cw);B(siteG,71.5,72.3,-6.6,-2.8,-7,0,cw);
-  B(siteG,58.7,59.5,-5,1.5,-7.5,-6.5,M.band);B(siteG,71.5,72.3,-5,1.5,-7.5,-6.5,M.band);B(siteG,-12.5,76,0,5,52.1,52.9,cw);
-  B(siteG,75.6,76.4,-5,0,-7,12,cw);B(siteG,75.6,76.4,0,5,12,52.5,cw);
+  var asph=mat(0x474f55);siteG.add(mkQuad(RAMP.x0,RAMP.x1,-7,0,RAMP.ys,RAMP.y0,asph));
+  B(siteG,58.7,59.5,RAMP.y0-1,-2,-7,0,cw);B(siteG,71.5,72.3,RAMP.y0-1,-2,-7,0,cw);
+  B(siteG,58.7,59.5,RAMP.ys-0.4,1.5,-7.5,-6.5,M.band);B(siteG,71.5,72.3,RAMP.ys-0.4,1.5,-7.5,-6.5,M.band);B(siteG,-12.5,76,0,5,52.1,52.9,cw);
+  B(siteG,75.6,76.4,RN(76),0,-7,12,cw);B(siteG,75.6,76.4,0,5,12,52.5,cw);
   /* transformer pad in the north-west corner */
-  B(siteG,-12.5,-2.5,-4.6,-4.2,-7,3,mat(0x9aa4a9));B(siteG,-10.5,-4.5,-4.2,0.4,-5,1,mat(0x5f6b72));
+  B(siteG,-12.5,-2.5,-0.1,0.3,-7,3,mat(0x9aa4a9));B(siteG,-10.5,-4.5,0.3,5,-5,1,mat(0x5f6b72));
   /* trees */
   treesG=new THREE.Group();siteG.add(treesG);
   var tr=mat(0x5a4632),lf=mat(0x3d7a4c);
@@ -548,7 +567,7 @@ function buildBuilding(){
   /* cellar walls: only the part above the falling site shows (north side) */
   cellarWall=B(bldG,0,SW,-10,0.05,0,SD,mat(0x9aa4a9));
   /* basement ramp portal in the north wall, north-east */
-  B(bldG,RAMP.x0,RAMP.x1,-5-7/8,-0.4,-0.1,0.02,mat(0x12171a),false);
+  B(bldG,RAMP.x0,RAMP.x1,RAMP.y0,-0.4,-0.1,0.02,mat(0x12171a),false);
   /* third floor bays on the north */
   [[3.7,20.3],[39.5,60]].forEach(function(r){B(bldG,r[0],r[1],33.6,44.6,-4,0,M.wall);B(bldG,r[0]-0.35,r[1]+0.35,44.6,45.5,-4.35,0,M.band);B(bldG,r[0],r[1],33.4,34.5,-4,0,M.band)});
   /* roof */
@@ -579,7 +598,7 @@ function buildCellar(){
   B(cellarG,0,SW,-10,0.5,0,SD,shell,false);
   B(cellarG,0,SW,-10.8,-10,0,SD,mat(0x7b878d));
   B(cellarG,0,SW,-10,0.4,33.6,SD,mat(0x6f7b82));
-  var rd=mkQuad(RAMP.x0,RAMP.x1,0,RAMP.ze,-5-7/8,RAMP.ye,mat(0x474f55));cellarG.add(rd);
+  var rd=mkQuad(RAMP.x0,RAMP.x1,0,RAMP.ze,RAMP.y0,RAMP.ye,mat(0x474f55));cellarG.add(rd);
   B(cellarG,58.7,59.5,-10,-4,0,RAMP.ze,mat(0x6f7b82));B(cellarG,71.5,72.3,-10,-4,0,RAMP.ze,mat(0x6f7b82));
   var pk=mat(0xf0f2f2);for(var x=4;x<70;x+=9){B(cellarG,x,x+0.2,-9.95,-9.9,2,30,pk,false)}
 }
@@ -647,14 +666,14 @@ function buildPlan(){
 }
 function layoutPlan(instant){
   FLOORS.forEach(function(f,i){
-    var g=floorGroups[f.id];if(!g)return;
+    var g=(mode==='interiors'?intFG:floorGroups)[f.id];if(!g)return;
     var show=floorSel==='all'||floorSel===f.id;g.visible=show;
     g.position.y=floorSel==='all'?i*explode:0;
     g.userData.labels.forEach(function(s){s.visible=showLabels});
   });
 }
 function planCamera(instant){
-  if(floorSel==='all'){goto3([-105,150,178],[36,20+explode*1.2,23],instant)}
+  if(floorSel==='all'){goto3([-82,118,140],[36,20+explode*1.2,23],instant)}
   else{var f=FLOORS.filter(function(x){return x.id===floorSel})[0];goto3([-18,f.y0+78,98],[36,f.y0,22],instant)}
 }
 var fc=$('#floorChips');
@@ -663,30 +682,137 @@ var fc=$('#floorChips');
   b.addEventListener('click',function(){
     floorSel=f.id;$$('[data-fl]').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.fl===f.id?'true':'false')});
     if(f.id==='all')infoAll();else infoFloor(f);
+    if(mode==='interiors')designInfo();
     if(THREE_OK){layoutPlan();planCamera()}});
   fc.appendChild(b)});
 $('#explode').addEventListener('input',function(){explode=+this.value;if(THREE_OK){layoutPlan();if(floorSel==='all')planCamera(true)}});
 $('#labels').addEventListener('click',function(){showLabels=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',showLabels);if(THREE_OK)layoutPlan()});
 
+/* ---------- interiors: furnished, finished floors ---------- */
+var intG,intFG={},intBuilt=false,MC={};
+function mc(c){return MC[c]||(MC[c]=mat(c))}
+function fb(g,y,x,z,w,h,d,c,yy){return B(g,x,x+w,y+(yy||0),y+(yy||0)+h,z,z+d,mc(c),false)}
+function cyl(g,x,y,z,rt,rb,h,c){var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,16),mc(c));m.position.set(x,y+h/2,z);g.add(m);return m}
+function bed(g,y,x,z,dir){
+  var ax=dir==='E'||dir==='W',w=ax?6.8:3.3,d=ax?3.3:6.8;
+  fb(g,y,x,z,w,0.9,d,0x39434a);fb(g,y,x+0.1,z+0.1,w-0.2,0.45,d-0.2,0xf3f5f6,0.9);
+  if(ax){var hw=dir==='W';fb(g,y,hw?x+0.15:x+w-1.3,z+0.45,1.15,0.28,2.4,0xffffff,1.35);fb(g,y,hw?x+w*0.4:x+0.1,z+0.1,w*0.6-0.1,0.2,d-0.2,0x5aa6b8,1.35);fb(g,y,hw?x-0.25:x+w,z,0.25,2.4,d,0x8a6a45)}
+  else{var hn=dir==='N';fb(g,y,x+0.45,hn?z+0.15:z+d-1.3,2.4,0.28,1.15,0xffffff,1.35);fb(g,y,x+0.1,hn?z+d*0.4:z+0.1,w-0.2,0.2,d*0.6-0.1,0x5aa6b8,1.35);fb(g,y,x,hn?z-0.25:z+d,w,2.4,0.25,0x8a6a45)}
+}
+function chair(g,y,x,z,c){fb(g,y,x+0.55,z+0.55,0.3,1.3,0.3,0x555d62);fb(g,y,x,z,1.4,0.3,1.4,c||0x0e7886,1.3);fb(g,y,x,z+1.2,1.4,1.1,0.2,c||0x0e7886,1.6)}
+function desk(g,y,x,z,w,d,c){fb(g,y,x,z,w,0.2,d,c||0xc9ad85,2.4);fb(g,y,x+0.1,z+0.1,0.2,2.4,d-0.2,0x4b555b);fb(g,y,x+w-0.3,z+0.1,0.2,2.4,d-0.2,0x4b555b)}
+function sofa(g,y,x,z,w,c){fb(g,y,x,z,w,1.4,2.2,c||0x6d7d86);fb(g,y,x,z+1.7,w,1.4,0.6,c||0x6d7d86,1.4)}
+function counter(g,y,x,z,w,d,c){fb(g,y,x,z,w,3.4,d,c||0x39434a);fb(g,y,x-0.15,z-0.15,w+0.3,0.2,d+0.3,0xe9ecee,3.4)}
+function shelf(g,y,x,z,w,d,c){fb(g,y,x,z,w,6.2,d,c||0xb9a07a)}
+function car(g,y,x,z,c){fb(g,y,x,z,5.8,2.1,14,c);fb(g,y,x+0.5,z+3.2,4.8,1.5,7,0x24323a,2.1)}
+function lift(g,y,x,z,w){w=w||6.2;fb(g,y,x,z,w,4.6,5.2,0xc3cbcf);fb(g,y,x+w*0.2,z+5.2,w*0.6,3.9,0.12,0x4f5b62)}
+function stairs(g,y,x,z,w,d){[x+0.4,x+w-5.8].forEach(function(sx,q){for(var i=0;i<11;i++){fb(g,y,sx,q?z+d-1.2-(i+1)*0.95:z+0.3+i*0.95,5.4,0.5,0.95,0xb4bcc0,i*0.5)}})}
+function wcSet(g,y,x,z,w,d){var n=Math.max(2,Math.floor((w-1)/3.4));for(var i=0;i<n;i++){fb(g,y,x+0.6+i*3.4,z+0.3,1.3,1.4,1.9,0xffffff);fb(g,y,x+0.4+i*3.4,z+0.3,1.7,0.3,0.4,0xdfe6e9,1.6)}fb(g,y,x+0.3,z+d-1.7,Math.min(w-0.6,6),0.3,1.3,0xe9ecee,2.7);fb(g,y,x+0.3,z+d-1.7,Math.min(w-0.6,6),2.7,1.3,0xb7c7cf)}
+function lamp(g,y,x,z){fb(g,y,x,z,0.25,6.4,0.25,0x8a949a);cyl(g,x,y+6.4,z,1.7,1.7,0.35,0xeef2f4)}
+function plant(g,y,x,z){cyl(g,x,y,z,0.7,0.55,1.3,0x39434a);var s=new THREE.Mesh(new THREE.IcosahedronGeometry(1.1,1),mc(0x3d7a4c));s.position.set(x,y+2.4,z);g.add(s)}
+function suiteFit(g,y,x,z,w,d,north){
+  if(north){ /* north-row suites: toilet at the north end, bed behind it, sofa by the door */
+    var tw=w>11?6:5;fb(g,y,x+w-tw-0.3,z+0.4,1.3,1.4,2,0xffffff);fb(g,y,x+0.4,z+8.2,w-0.8,0.3,1.4,0xe9ecee,2.7);
+    if(w>11.9){bed(g,y,x+1.4,z+10.4,'N');bed(g,y,x+w-4.7,z+10.4,'N')}else bed(g,y,x+w/2-1.65,z+10.4,'N');
+    fb(g,y,x+w/2-4.2,z+10.6,0.9,1.5,0.9,0xc9ad85);fb(g,y,x+w/2+3,z+10.6,0.9,1.5,0.9,0xc9ad85);
+    sofa(g,y,x+0.5,z+d-4.2,Math.min(5.5,w-1),0x6d7d86);fb(g,y,x+w-3.4,z+d-3.6,2.6,1.3,0.5,0x20272c,2.2);return}
+  var nb=2;for(var i=0;i<nb;i++){bed(g,y,x+0.9,z+1.6+i*4.9,'W')}
+  fb(g,y,x+0.9,z+4.9,0.9,1.5,0.9,0xc9ad85);sofa(g,y,x+w-6.5,z+d-3.6,5.5,0x6d7d86);
+  fb(g,y,x+w-3,z+0.5,1.3,1.4,1.9,0xffffff);fb(g,y,x+w-0.6,z+0.3,0.3,4,3.5,0xb7c7cf)}
+function furnish(g,y,r){
+  var n=r[0],x=r[1],z=r[2],w=r[3],d=r[4],k=r[5],i,j;
+  if(n==='PARKING'){var cc=[0xb9c0c5,0x2f3a46,0x8c2f2f,0xe8e8e8,0x4a6b52];[1,17.5,26.9,36.3,45.7].forEach(function(cx,q){car(g,y,cx,2,cc[q])});return}
+  if(/^STAIR/.test(n)){stairs(g,y,x,z,w,d);lift(g,y,x+w/2-3.1,z+0.4);return}
+  if(/^S\.LIFT/.test(n)){lift(g,y,x+0.4,z+0.4,w-0.8);return}
+  if(/^SUITE-0[1-7]$/.test(n)){suiteFit(g,y,x,z,w,d,true);return}
+  if(/^SUITE-0[89]$|^SUITE ROOM/.test(n)){suiteFit(g,y,x,z,w,d,false);return}
+  if(n==='EMERGENCY'){for(i=0;i<4;i++)bed(g,y,x+0.7,z+1.2+i*4.8,'W');counter(g,y,x+9,z+3,1.8,9);chair(g,y,x+11.2,z+4,0x39434a);chair(g,y,x+11.2,z+8,0x39434a);fb(g,y,x+13,z+d-6,2.5,6,3.5,0xcfd5d8);return}
+  if(n==='ICU'){var nbd=d>20?3:3;for(i=0;i<nbd;i++){bed(g,y,x+w-7.3,z+1+i*(d-2)/3+(w>15?0:0.3),'E');fb(g,y,x+w-1.6,z+1+i*(d-2)/3,0.5,4,3.3,0xcfd5d8)}return}
+  if(n==='NICU'){for(j=0;j<2;j++)for(i=0;i<3;i++){fb(g,y,x+1.8+i*7,z+1.8+j*7.5,2,0.8,3.2,0x39434a);fb(g,y,x+1.9+i*7,z+1.9+j*7.5,1.8,0.5,3,0xf3f5f6,0.8);fb(g,y,x+1.8+i*7,z+1.8+j*7.5,2,1.3,3.2,0xcfe6ee,1.3)}desk(g,y,x+w-5,z+d-3.5,4,2);return}
+  if(n==='LABOR ROOM'||n==='PACU'){bed(g,y,x+(n==='PACU'?3:2.5),z+1.2,'W');bed(g,y,x+(n==='PACU'?3:2.5),z+d-5,'W');return}
+  if(n==='BABY RES.'){fb(g,y,x+1.2,z+0.8,3,2.6,2,0xcfd5d8);fb(g,y,x+1.4,z+1,2.6,0.4,1.6,0xf3f5f6,2.6);return}
+  if(/^OT/.test(n)){var cx=x+w/2,cz=z+d/2;fb(g,y,cx-1.3,cz-3.3,2.6,0.3,6.6,0x9fb7a8,2.8);fb(g,y,cx-0.4,cz-0.4,0.8,2.8,0.8,0x555d62);lamp(g,y,cx-3,cz-2);lamp(g,y,cx+3,cz+1);fb(g,y,cx+4,cz-4,2.6,3.2,2,0xcfd5d8);fb(g,y,cx-6,cz+2,3,3.2,2.2,0xcfd5d8);fb(g,y,x+0.6,z+0.6,w-1.2,0.3,0.8,0xb8c4ca,3.4);return}
+  if(/^PRE-OP/.test(n)){bed(g,y,x+1.2,z+1,'S');if(w>9)bed(g,y,x+5.4,z+1,'S');return}
+  if(/^SCRUB/.test(n)){fb(g,y,x+0.3,z+0.3,Math.max(1.5,w-0.6),3,1.6,0xb8c4ca);return}
+  if(n==='CSSD'){for(i=0;i<Math.min(3,Math.floor(w/5));i++)fb(g,y,x+1+i*5,z+0.6,3.6,3.6,4,0xb8c4ca);fb(g,y,x+1,z+d-5,Math.min(12,w-2),0.3,3,0xcfd5d8,2.8);return}
+  if(/^OPD-/.test(n)){desk(g,y,x+w/2-2.4,z+1.2,4.8,2.2);chair(g,y,x+w/2-0.7,z+0.1,0x39434a);chair(g,y,x+w/2-2.2,z+4.2);chair(g,y,x+w/2+0.9,z+4.2);fb(g,y,x+0.5,z+d-3.8,6.2,1.6,2.4,0xe9ecee);return}
+  if(n==='USG'){fb(g,y,x+1,z+1,3,1.4,6.6,0xe9ecee);fb(g,y,x+5,z+1.2,2,3.8,2.4,0x39434a);desk(g,y,x+w-5.5,z+d-3.5,4.8,2);return}
+  if(n==='X-RAY'){fb(g,y,x+2,z+2,3,2.4,7,0xe9ecee);fb(g,y,x+2.6,z+1,1.4,6.6,0.6,0x8a949a);desk(g,y,x+w-6,z+d-3.5,5,2);return}
+  if(n==='LAB'){counter(g,y,x+0.6,z+1,w-1.2,2);counter(g,y,x+0.6,z+d-3,w-1.2,2);fb(g,y,x+2,z+0.8,1.6,1.4,1.2,0x5aa6b8,3.4);fb(g,y,x+5.5,z+0.8,1.6,1.4,1.2,0xe9ecee,3.4);return}
+  if(n==='PHARMACY'){counter(g,y,x+0.6,z+d-3.4,w-1.2,2);shelf(g,y,x+0.4,z+0.3,w-0.8,1.2);shelf(g,y,x+0.3,z+3,1.2,d-7);return}
+  if(n==='STORE'||n==='RECORDS'){for(i=0;i<Math.max(1,Math.floor(d/4));i++)shelf(g,y,x+0.5,z+0.6+i*3.8,w-1,1.4);return}
+  if(n==='LAUNDRY'){for(i=0;i<3;i++)fb(g,y,x+1+i*3.6,z+0.8,3,3.2,3,0xe9ecee);fb(g,y,x+1,z+d-4.5,w-2,0.3,3,0xcfd5d8,2.6);return}
+  if(n==='CHANGING'){fb(g,y,x+0.3,z+0.3,w-0.6,6,1.3,0x8a949a);return}
+  if(n==="DR'S ROOM"||n==="DR'S CHANGING"){sofa(g,y,x+0.5,z+d-3.2,Math.min(6,w-1),0x6d7d86);desk(g,y,x+0.5,z+0.6,4,2);return}
+  if(n==='ELEC. ROOM'){for(i=0;i<3;i++)fb(g,y,x+0.4+i*1.8,z+0.4,1.5,6,1.4,0x7b878d);return}
+  if(/JANITOR|UTILITY/.test(n)){fb(g,y,x+0.4,z+0.4,w-0.8,3,1.6,0xb8c4ca);shelf(g,y,x+0.4,z+d-1.8,w-0.8,1.4);return}
+  if(k==='wc'){wcSet(g,y,x,z,w,d);return}
+  if(n==='WAITING / RECEPTION'){[26.5,41].forEach(function(bx){for(j=0;j<3;j++)for(i=0;i<6;i++)chair(g,y,bx+i*1.8,17.5+j*3.5,j===1?0x39434a:0x0e7886)});counter(g,y,58,13.5,2.2,11,0x0e7886);chair(g,y,60.6,15.5,0x39434a);chair(g,y,60.6,20,0x39434a);plant(g,y,20,14);plant(g,y,62,29);plant(g,y,20,30);return}
+  if(n==='WAITING AREA'){for(i=0;i<4;i++)chair(g,y,x+w-9+i*1.8,z+0.3,0xa8627f);desk(g,y,x+w-5,z+4,5,2);plant(g,y,x+3,z+3.5);return}
+  if(n==='ENTRY PORCH'){plant(g,y,x+1.2,z+1.2);plant(g,y,x+1.2,z+d-1.2);return}
+}
+var FINISH={opd:0xd2bc96,emg:0xb9ccd6,suite:0xc9ad85,ot:0xa6cbb6,icu:0xb7c6d6,mat:0xefd2dc,circ:0xe3e4e5,svc:0x9aa5ab,wc:0xcfe3ee,sup:0xe6dcc0,park:0x9ca2a5};
+function buildInteriors(){
+  intG=new THREE.Group();intG.visible=false;scene.add(intG);
+  var wallM=mc(0xf1f3f4),capM=mc(0x39434a);
+  FLOORS.forEach(function(f){
+    var g=new THREE.Group();g.userData.labels=[];intG.add(g);intFG[f.id]=g;var y=f.y0;
+    B(g,-0.5,SW+0.5,y-0.8,y,-0.5,SD+0.5,mc(0x59656b),false);
+    if(f.id==='tf'){B(g,3.2,20.8,y-0.8,y,-4.5,-0.4,mc(0x59656b),false);B(g,39,60.5,y-0.8,y,-4.5,-0.4,mc(0x59656b),false)}
+    ROOMS[f.id].forEach(function(r){
+      var x=r[1],z=r[2],w=r[3],d=r[4],k=r[5];
+      B(g,x+0.05,x+w-0.05,y,y+(k==='park'?0.05:0.12),z+0.05,z+d-0.05,mc(FINISH[k]),false);
+      if(k!=='circ'&&k!=='park'){var t=0.3,h=4.2;
+        [[x,x+w,z-t/2,z+t/2],[x,x+w,z+d-t/2,z+d+t/2],[x-t/2,x+t/2,z,z+d],[x+w-t/2,x+w+t/2,z,z+d]].forEach(function(q){B(g,q[0],q[1],y,y+h,q[2],q[3],wallM,false);B(g,q[0],q[1],y+h,y+h+0.12,q[2],q[3],capM,false)})}
+      furnish(g,y,r);
+      var sp=label(r[0],Math.min(r[3],12));sp.position.set(x+w/2,y+5.4,z+d/2);g.add(sp);g.userData.labels.push(sp)});
+  });
+}
+/* design notes shown beside the interiors view */
+var DESIGN={
+ all:{t:'Design concept',txt:'A calm, hospitality-led interior that still meets clinical rules. Teal ties to the brand, oak-look timber warms patient areas and soft greys keep clinical areas clean. Each floor has its own accent so people find their way by colour.',
+  pal:[['#0e7886','Brand teal'],['#c9ad85','Oak-look vinyl'],['#f1f3f4','Soft white walls'],['#39434a','Charcoal joinery']],
+  items:['Pick a floor above to see its finishes and lighting.','Furniture is schematic and sized from the sheets, not a final layout.']},
+ cellar:{t:'Cellar: clear and safe',txt:'Bright, durable and easy to read.',pal:[['#9ca2a5','Sealed concrete'],['#f2c230','Safety yellow'],['#ffffff','White ceiling'],['#0e7886','Radiology accent']],
+  items:['Parking floor: epoxy-sealed concrete, painted bays, bollards at the lift lobby','X-ray: lead-lined walls, vinyl floor, dimmable light','Laundry: anti-skid tiles, floor drains, exhaust','Lighting: 5000 K linear LED, motion sensors']},
+ gf:{t:'Ground floor: welcoming',txt:'A hotel-style lobby with warm timber and a teal reception.',pal:[['#0e7886','Teal reception'],['#d2bc96','Timber-look vinyl'],['#e3e4e5','Stone-look porcelain'],['#39434a','Charcoal seating']],
+  items:['Lobby floor: large-format stone-look porcelain tile','OPDs: timber-look antibacterial vinyl, washable paint','Reception front in teal laminate with a pale stone top','Lighting: 4000 K panels, warm cove light in the lobby','Emergency: seamless vinyl, wipe-clean wall panels']},
+ ff:{t:'First floor: hotel-like suites',txt:'Quiet suites with an oak-look headboard wall and an attendant sofa.',pal:[['#c9ad85','Oak veneer headboard'],['#e7e9ea','Linen-grey walls'],['#6d7d86','Slate sofa'],['#5aa6b8','Teal bedding']],
+  items:['Floor: wood-look vinyl, skirting in charcoal','Headboard wall in oak veneer with warm bedside lights','Blackout curtain plus sheer for the west sun','Lighting: dimmable 2700 K, night light at floor level','Corridor: stone-look vinyl and handrail on both sides']},
+ sf:{t:'Second floor: soft maternity',txt:'Gentler colours, rounded corners and warm light for mothers and babies.',pal:[['#efd2dc','Blush floor'],['#a8c3b0','Sage accent'],['#f1f3f4','White walls'],['#a8627f','Berry seating']],
+  items:['Labour rooms: blush vinyl, warm 3000 K, dimmable','NICU: low-glare, indirect lighting, sound-absorbing ceiling','PACU: soft blue-grey with bed-head service panels','Suite room: same oak-look finish as the first floor','Waiting: berry seating, planters']},
+ tf:{t:'Third floor: clinical precision',txt:'Hygienic, seamless and bright. Colour is used for orientation only.',pal:[['#a6cbb6','OT green-grey'],['#b7c6d6','ICU blue-grey'],['#e6dcc0','CSSD tan'],['#ffffff','Sealed white walls']],
+  items:['OT: antibacterial vinyl with coved edges, hermetic wall panels','OT lighting: 4500 K, surgical lights on ceiling arms','ICU: bed-head units, soft blue-grey, 3500 K dimmable','CSSD: stainless benches, one-way flow','Vestibule and isolated corridor: air-lock doors']}
+};
+function designInfo(){
+  var D=DESIGN[floorSel]||DESIGN.all;
+  $('#designCard').innerHTML='<h2>'+D.t+'</h2><p class="note" style="margin-bottom:8px">'+D.txt+'</p><ul class="legend" style="margin-bottom:8px">'+D.pal.map(function(p){return '<li><span class="sw" style="background:'+p[0]+'"></span>'+p[1]+'</li>'}).join('')+'</ul><ul class="note" style="padding-left:18px;margin:0">'+D.items.map(function(t){return '<li>'+t+'</li>'}).join('')+'</ul>';
+}
+
 /* ---------- loop ---------- */
 function animate(){
   requestAnimationFrame(animate);
-  if(mode!=='model'&&mode!=='plan3d'&&mode!=='elev3d')return;
+  if(mode!=='model'&&mode!=='plan3d'&&mode!=='elev3d'&&mode!=='interiors')return;
   if(tween){var k=Math.min(1,(performance.now()-tween.t0)/tween.d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
     active.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.q0,tween.q1,e);if(k>=1)tween=null}
   controls.update();renderer.render(scene,active)}
 
 /* ---------- tabs ---------- */
 function setView(v){
-  if(['model','plan3d','elev3d','elevations','section'].indexOf(v)<0)v='model';
+  if(['model','plan3d','interiors','elev3d','elevations','section'].indexOf(v)<0)v='model';
   mode=v;
-  var is3=v==='model'||v==='plan3d'||v==='elev3d';
+  var is3=v==='model'||v==='plan3d'||v==='elev3d'||v==='interiors';
   $('#view-stage').hidden=!is3;$('#view-elevations').hidden=v!=='elevations';$('#view-section').hidden=v!=='section';
-  $('#tools-model').hidden=v!=='model';$('#tools-e3').hidden=v!=='elev3d';$('#tools-plan').hidden=v!=='plan3d';
+  $('#tools-model').hidden=v!=='model';$('#tools-e3').hidden=v!=='elev3d';$('#tools-plan').hidden=!(v==='plan3d'||v==='interiors');$('#designCard').hidden=v!=='interiors';
   $$('.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.view===v?'true':'false')});
   if(is3&&THREE_OK){
     useCam(v==='elev3d'?ortho:camera);controls.enableRotate=v!=='elev3d';treesG.visible=v!=='elev3d';siteG.traverse(function(m){if(m.material===cw)m.visible=v!=='elev3d'});fill.visible=v==='elev3d';
-    if(v==='elev3d'){siteG.visible=true;bldG.visible=true;if(planG)planG.visible=false;cellarG.visible=false;cellarWall.visible=true;infoAll();var ce=$$('[data-e3]').filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0];setE3(ce?ce.dataset.e3:'W',true)}
+    if(planG)planG.visible=false;if(intG)intG.visible=false;
+    if(v==='interiors'){
+      if(!intBuilt){buildInteriors();intBuilt=true}
+      siteG.visible=false;bldG.visible=false;cellarG.visible=false;intG.visible=true;layoutPlan();planCamera(false);designInfo();
+      $('#badge').textContent='INTERIORS · PLAN NORTH AWAY FROM YOU'}
+    else if(v==='elev3d'){siteG.visible=true;bldG.visible=true;if(planG)planG.visible=false;cellarG.visible=false;cellarWall.visible=true;infoAll();var ce=$$('[data-e3]').filter(function(b){return b.getAttribute('aria-pressed')==='true'})[0];setE3(ce?ce.dataset.e3:'W',true)}
     else if(v==='plan3d'){
       if(!planBuilt)buildPlan();
       siteG.visible=false;bldG.visible=false;cellarG.visible=false;planG.visible=true;layoutPlan();planCamera(false);
