@@ -147,7 +147,7 @@ svg.elev{display:block;width:100%;height:auto;min-width:640px}
       <div class="card" id="infoCard"></div>
       <div class="card"><h2>Colour key (3D plan)</h2><ul class="legend" id="legend"></ul></div>
       <div class="card"><h2>What is assumed</h2>
-        <p class="note">The sheets give plans only. I assumed floor-to-floor heights of 12'-0" (ground) and 11'-0" above, a 3'-0" parapet, a lift and stair headroom block on the roof, and a vertical-fin sun screen on the west face. Window positions follow the room layout. North and south bays are shown at their plan depth. The site is not flat: the 18 m west road is the datum (±0'-0") and the 9 m north road is 5'-0" lower. I assumed the plot falls evenly from the datum at 12'-0" inside the north wall to the north road level at the north boundary, so about 3'-2" of the cellar wall shows on the north face.</p>
+        <p class="note">The sheets give plans only. I assumed floor-to-floor heights of 12'-0" (ground) and 11'-0" above, a 3'-0" parapet, a lift and stair headroom block on the roof, and a vertical-fin sun screen on the west face. Window positions follow the room layout. North and south bays are shown at their plan depth. The site is not flat: the 18 m west road is the datum (±0'-0") and the 9 m north road is 5'-0" lower. I assumed the plot falls evenly from the datum at 12'-0" inside the north wall to the north road level at the north boundary, so about 3'-2" of the cellar wall shows on the north face. The cellar is entered by a 12'-0" wide ramp in the north-east corner, from the north road at 1:8. That is steeper than the 1:10 on the sheets, and headroom under the ground-floor slab is only about 5'-6" at the wall, so this needs a structural fix.</p>
       </div>
     </div>
   </section>
@@ -205,7 +205,7 @@ var KIND={
 };
 /* [name, x, z, w, d, kind, height?] read off sheets A0-A4 */
 var ROOMS={
- cellar:[['PARKING',0,0,72,33.6,'park',0.2],['ELEC. ROOM',10,0.6,6,6,'svc'],['X-RAY',0,33.6,17,12.4,'opd'],['S.LIFT',17,33.6,6.3,12.4,'svc'],
+ cellar:[['PARKING',0,0,72,33.6,'park',0.2],['RAMP FROM N. ROAD',59.5,0,12,33.6,'circ',0.35],['ELEC. ROOM',10,0.6,6,6,'svc'],['X-RAY',0,33.6,17,12.4,'opd'],['S.LIFT',17,33.6,6.3,12.4,'svc'],
   ['STAIR / P.LIFT',23.3,33.6,21,12.4,'svc'],['TOILETS',44.3,33.6,14.7,12.4,'wc'],['LAUNDRY',59,33.6,13,12.4,'sup']],
  gf:[['PHARMACY',0,0,10.5,11.7,'sup'],['STORE',10.5,0,5.5,11.7,'sup'],['OPD-1',16,0,10.5,11.7,'opd'],['OPD-2',26.5,0,10.5,11.7,'opd'],
   ['OPD-3',37,0,10.5,11.7,'opd'],['OPD-4',47.5,0,11.5,11.7,'opd'],['USG',59,0,13,11.7,'opd'],
@@ -310,6 +310,7 @@ function elevSVG(key){
   var wp=[[0,tp.length===4?th(0):tp[0][1]]].concat(inb,[[L,tp[tp.length-1][1]]]);
   o.push('<path d="M'+PT(wp[0])+wp.slice(1).map(function(q){return ' L'+PT(q)}).join('')+' L'+PT([L,0.5])+' L'+PT([0,0.5])+' Z" class="e-wall"/>');
   o.push('<path d="M'+PT(tp[0])+tp.slice(1).map(function(q){return ' L'+PT(q)}).join('')+'" class="e-gl" fill="none"/>');
+  if(key==='N'){R(59.5,71.5,-5.9,-0.4,'e-frame');T(X(65.5),Y(-2.4)+3,'RAMP','e-small',' text-anchor="middle" style="fill:#fff"')}
   T(mL,72,key==='N'?'Ground at this wall -3\'-2" · north road -5\'-0" · west road ±0\'-0"':(key==='S'?'Ground at this wall ±0\'-0" (west road level)':'Ground falls from ±0\'-0" (west road) to -3\'-2" at the north end'),'e-sub');
   /* dimension chain (left) */
   var cx=mL-70;
@@ -463,6 +464,14 @@ function B(g,x0,x1,y0,y1,z0,z1,m,cast){
   var me=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);
   me.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);me.castShadow=cast!==false;me.receiveShadow=true;g.add(me);return me}
 
+/* sloping quad: height y0 at z0 rising or falling to y1 at z1 */
+function mkQuad(x0,x1,z0,z1,y0,y1,m){
+  var g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute([x0,y0,z0,x1,y0,z0,x1,y1,z1,x0,y1,z1],3));
+  g.setIndex([0,2,1,0,3,2]);g.computeVertexNormals();
+  var me=new THREE.Mesh(g,m);me.receiveShadow=true;return me}
+/* basement ramp, north-east: 12'-0" wide at x 59.5..71.5, from the north road (-5'-0" at z = -7') down to the cellar floor (-10'-0") at 1:8 */
+var RAMP={x0:59.5,x1:71.5,zs:-7,ze:33,ys:-5,ye:-10};
 function buildSite(){
   mats();
   siteG=new THREE.Group();scene.add(siteG);
@@ -471,14 +480,10 @@ function buildSite(){
   var gMat=new THREE.MeshStandardMaterial({color:0xc9d1cd,roughness:1,transparent:true});
   var pMat=new THREE.MeshStandardMaterial({color:0xb6beba,roughness:1,transparent:true});
   ground={material:gMat};pave={material:pMat};
-  function quad(x0,x1,z0,z1,y0,y1,m,recv){
-    var g=new THREE.BufferGeometry();
-    g.setAttribute('position',new THREE.Float32BufferAttribute([x0,y0,z0,x1,y0,z0,x1,y1,z1,x0,y1,z1],3));
-    g.setIndex([0,2,1,0,3,2]);g.computeVertexNormals();
-    var me=new THREE.Mesh(g,m);me.receiveShadow=recv!==false;siteG.add(me);return me}
+  function quad(x0,x1,z0,z1,y0,y1,m){var me=mkQuad(x0,x1,z0,z1,y0,y1,m);siteG.add(me);return me}
   quad(-300,-12.5,-300,300,0,0,gMat);                      /* west road side, flat at datum */
-  quad(-12.5,300,-300,-7,-5,-5,gMat);quad(-12.5,300,-7,12,-5,0,gMat);quad(-12.5,300,12,300,0,0,gMat);
-  quad(-12.5,76,-7,12,-4.97,0.03,pMat);quad(-12.5,76,12,52.5,0.03,0.03,pMat);   /* plot paving */
+  quad(-12.5,300,-300,-7,-5,-5,gMat);quad(-12.5,59.5,-7,12,-5,0,gMat);quad(71.5,300,-7,12,-5,0,gMat);quad(-12.5,300,12,300,0,0,gMat);
+  quad(-12.5,59.5,-7,12,-4.97,0.03,pMat);quad(71.5,76,-7,12,-4.97,0.03,pMat);quad(-12.5,76,12,52.5,0.03,0.03,pMat);   /* plot paving */
   roadMat=new THREE.MeshStandardMaterial({color:0x8d969b,roughness:1});
   var rw=new THREE.Mesh(new THREE.PlaneGeometry(59,300),roadMat);rw.rotation.x=-Math.PI/2;rw.position.set(-42,0.02,0);rw.receiveShadow=true;siteG.add(rw);
   var rn=new THREE.Mesh(new THREE.PlaneGeometry(142.5,29.5),roadMat);rn.rotation.x=-Math.PI/2;rn.position.set(58.75,-4.98,-21.75);rn.receiveShadow=true;siteG.add(rn);
@@ -490,7 +495,11 @@ function buildSite(){
   cw=mat(0xd8dcdd);
   B(siteG,-12.9,-12.1,-5,5,-7,10,cw);B(siteG,-12.9,-12.1,0,5,25,52.5,cw);   /* west wall doubles as retaining wall on the low side */
   B(siteG,-12.9,-11.5,0,6.5,9.2,10,M.band);B(siteG,-12.9,-11.5,0,6.5,25,25.8,M.band);
-  B(siteG,-12.5,76,-5,0,-7.4,-6.6,cw);B(siteG,-12.5,76,0,5,52.1,52.9,cw);
+  B(siteG,-12.5,59.5,-5,0,-7.4,-6.6,cw);B(siteG,71.5,76,-5,0,-7.4,-6.6,cw);
+  /* ramp trench in the north setback: deck, guard walls, gate posts */
+  var asph=mat(0x474f55);var rmp=mkQuad(RAMP.x0,RAMP.x1,-7,0,-5,-5-7/8,asph);siteG.add(rmp);
+  B(siteG,58.7,59.5,-6.6,-2.8,-7,0,cw);B(siteG,71.5,72.3,-6.6,-2.8,-7,0,cw);
+  B(siteG,58.7,59.5,-5,1.5,-7.5,-6.5,M.band);B(siteG,71.5,72.3,-5,1.5,-7.5,-6.5,M.band);B(siteG,-12.5,76,0,5,52.1,52.9,cw);
   B(siteG,75.6,76.4,-5,0,-7,12,cw);B(siteG,75.6,76.4,0,5,12,52.5,cw);
   /* transformer pad in the north-west corner */
   B(siteG,-12.5,-2.5,-4.6,-4.2,-7,3,mat(0x9aa4a9));B(siteG,-10.5,-4.5,-4.2,0.4,-5,1,mat(0x5f6b72));
@@ -538,6 +547,8 @@ function buildBuilding(){
   B(bldG,-0.2,SW+0.2,0,1.2,-0.2,SD+0.2,M.plinth);
   /* cellar walls: only the part above the falling site shows (north side) */
   cellarWall=B(bldG,0,SW,-10,0.05,0,SD,mat(0x9aa4a9));
+  /* basement ramp portal in the north wall, north-east */
+  B(bldG,RAMP.x0,RAMP.x1,-5-7/8,-0.4,-0.1,0.02,mat(0x12171a),false);
   /* third floor bays on the north */
   [[3.7,20.3],[39.5,60]].forEach(function(r){B(bldG,r[0],r[1],33.6,44.6,-4,0,M.wall);B(bldG,r[0]-0.35,r[1]+0.35,44.6,45.5,-4.35,0,M.band);B(bldG,r[0],r[1],33.4,34.5,-4,0,M.band)});
   /* roof */
@@ -568,6 +579,8 @@ function buildCellar(){
   B(cellarG,0,SW,-10,0.5,0,SD,shell,false);
   B(cellarG,0,SW,-10.8,-10,0,SD,mat(0x7b878d));
   B(cellarG,0,SW,-10,0.4,33.6,SD,mat(0x6f7b82));
+  var rd=mkQuad(RAMP.x0,RAMP.x1,0,RAMP.ze,-5-7/8,RAMP.ye,mat(0x474f55));cellarG.add(rd);
+  B(cellarG,58.7,59.5,-10,-4,0,RAMP.ze,mat(0x6f7b82));B(cellarG,71.5,72.3,-10,-4,0,RAMP.ze,mat(0x6f7b82));
   var pk=mat(0xf0f2f2);for(var x=4;x<70;x+=9){B(cellarG,x,x+0.2,-9.95,-9.9,2,30,pk,false)}
 }
 
