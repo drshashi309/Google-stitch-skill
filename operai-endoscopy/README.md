@@ -19,6 +19,31 @@ It covers colonoscopy, EGD, ERCP and EUS. Everything runs locally: there is no s
 | **Quality** | Quality indicators (ADR, CIR, withdrawal time, BBPS, cannulation rate, …) for each endoscopist and centre, with Wilson 95% CIs and minimum-n flags. Also funnel plots, a VLAD chart, an adverse-event matrix with AIG-AGREE economic grading, and CSV exports. |
 | **Settings** | Hospital details and logo, centres, endoscopists, capture resolution / fps / bitrate, keys, quality targets, OPERAI Clinic folders, data folder and backup, demo data. |
 
+## AI polyp detection (CADe)
+
+A real-time "second observer" during colonoscopy: a green box appears around anything the AI model thinks is a polyp.
+It is the same feature, and uses the same model files, as EndoQI Capture's AI (`../endoqi-capture/js/ai.js`).
+
+- **Model**: none is included. Train one with EndoQI Capture's kit (`../endoqi-capture/ai-training/`, Google Colab notebook
+  included) and load the `.onnx` file in **Settings → AI polyp detection**. It is copied into the data folder (`models/`).
+- **Runs on this PC** with ONNX Runtime 1.15 (the `onnxruntime` package; `onnxruntime.dll` ships next to the exe), in a
+  background isolate so the video stays smooth. Nothing is uploaded.
+- **Capture screen**: **AI polyp detection** button or **F7**. The camera plugin cannot stream frames on Windows, so the AI
+  reads a downscaled copy of the live preview (about 10 frames per second by default). If a capture card's preview
+  cannot be copied (black frames), it switches to taking stills automatically (slower).
+  A box shows only after it is seen in 2 frames (adjustable). Optional beep and automatic still (tag "Polyp") per detection.
+- **Logging and quality**: each new box is an *AI alert* for the open procedure (alerts after "Caecum reached" are counted
+  as withdrawal alerts). After 30 s of AI use the colonoscopy's *AI / CADe used* field is set to Yes. The Quality screen
+  shows the share of colonoscopies with AI and **ADR with vs without AI** per endoscopist with 95% CIs. The PDF report
+  notes AI use, and the CSV export has `ai_minutes`, `ai_alerts`, `ai_alerts_withdrawal` and `ai_model`.
+
+**Limits**: the model misses polyps and gives false alarms; its quality depends entirely on its training data. Validate it
+on your own recorded withdrawals first (method in `../endoqi-capture/ai-training/README.md`). Not a cleared medical device.
+
+Tests: `flutter test` runs the AI maths (decoding, NMS, tracking). To include the real-model tests:
+`OPERAI_TEST_MODEL=path/to/polyp.onnx flutter test` (on Linux, `libonnxruntime.so.1.15.1` from the onnxruntime package
+must be on the library path).
+
 ## Hardware
 
 - **Video source:** any UVC capture card that Windows shows as a camera, taking HDMI, SDI or DVI from the endoscopy processor. Use USB 3 for 1080p60 or 4K; on USB 2, expect 1080p at 30 fps at most.

@@ -74,6 +74,10 @@ class _ShellState extends State<Shell> {
       captureKey.currentState?.toggleRecord();
       return true;
     }
+    if (name == s.aiKey.toUpperCase()) {
+      widget.app.ai.toggle();
+      return true;
+    }
     return false;
   }
 

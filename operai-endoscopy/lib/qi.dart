@@ -103,6 +103,21 @@ String targetText(QI q, (num?, num?) t) {
   return (t.$2 != null && t.$2 != t.$1) ? '$sign${t.$1}$u (aspire ${t.$2}$u)' : '$sign${t.$1}$u';
 }
 
+/// ADR with vs without AI (CADe) for one group: (x, n) each, eligible colonoscopies only. Observational, not randomised.
+({(int, int) withAi, (int, int) withoutAi, int aiCases, int all, double? alertsPerCase}) adrByAi(List<Procedure> rows, QSettings s) {
+  final adr = qiDefs['colon']!.firstWhere((q) => q.k == 'adr');
+  final el = rows.where((p) => adr.den!(p, s)).toList();
+  (int, int) rate(Iterable<Procedure> r) => (r.where((p) => adr.nm!(p, s)).length, r.length);
+  final logged = rows.where((p) => ((p.ai['activeSecs'] as num?) ?? 0) > 0).toList();
+  return (
+    withAi: rate(el.where((p) => fs(p, 'cade') == 'yes')),
+    withoutAi: rate(el.where((p) => fs(p, 'cade') != 'yes')),
+    aiCases: rows.where((p) => fs(p, 'cade') == 'yes').length,
+    all: rows.length,
+    alertsPerCase: logged.isEmpty ? null : logged.map((p) => (p.ai['alerts'] as num?) ?? 0).reduce((a, b) => a + b) / logged.length,
+  );
+}
+
 /// Funnel-plot limits around the unit rate p0 for n cases at z (1.96 = 95%, 3.09 = 99.8%).
 (double, double) funnelLimits(double p0, num n, double z) {
   final se = sqrt(max(p0 * (1 - p0), 1e-6) / n);

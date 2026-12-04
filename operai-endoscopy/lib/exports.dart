@@ -33,10 +33,15 @@ String exportType(Store s, String type, List<Procedure> rows) {
     r['adverse_events'] = p.aes.map((a) => '${a.type} ${a.label}').join('; ');
     r['fu24'] = p.fu24.status;
     r['fu30'] = p.fu30.status;
+    final aiSecs = (p.ai['activeSecs'] as num?) ?? 0;
+    r['ai_minutes'] = aiSecs > 0 ? (aiSecs / 60).toStringAsFixed(1) : '';
+    r['ai_alerts'] = aiSecs > 0 ? p.ai['alerts'] : '';
+    r['ai_alerts_withdrawal'] = aiSecs > 0 ? p.ai['alertsWithdrawal'] : '';
+    r['ai_model'] = p.ai['model'] ?? '';
     return r;
   }).toList();
   return _write(s, 'endoscopy_${type}_${today()}.csv',
-      csv(data, ['id', 'date', 'site', 'endoscopist', 'uhid', 'age', 'sex', 'status', ...keys, 'adverse_events', 'fu24', 'fu30']));
+      csv(data, ['id', 'date', 'site', 'endoscopist', 'uhid', 'age', 'sex', 'status', ...keys, 'adverse_events', 'fu24', 'fu30', 'ai_minutes', 'ai_alerts', 'ai_alerts_withdrawal', 'ai_model']));
 }
 
 /// Same columns as the colonoscopy-qa toolkit template.

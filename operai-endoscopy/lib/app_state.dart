@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
+import 'ai/cade_controller.dart';
 import 'models.dart';
 import 'operai_link.dart';
 import 'report_pdf.dart';
@@ -14,9 +16,11 @@ class AppState extends ChangeNotifier {
   List<ImageRec> imgs = [];
   Screen tab = Screen.worklist;
   List<ClinicOrder> orders = [];
+  late final CadeController ai = CadeController(this);
 
   AppState(this.store) {
     refreshOrders();
+    if (s.aiModel.isNotEmpty) unawaited(ai.load().then((ok) => ok && s.aiOn ? ai.setEnabled(true) : null));
   }
 
   AppSettings get s => store.settings;

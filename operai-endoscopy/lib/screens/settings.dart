@@ -86,6 +86,67 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ]),
       ),
       Panel(
+        title: 'AI polyp detection (CADe)',
+        child: ListenableBuilder(
+          listenable: app.ai,
+          builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Container(
+              padding: const EdgeInsets.all(sp3),
+              decoration: BoxDecoration(color: t.warningTint, borderRadius: BorderRadius.circular(8)),
+              child: Text('Research and audit aid only. This is NOT a cleared medical device (CDSCO/CE/FDA). The endoscopist must judge every '
+                  'finding; a missing box never means "no polyp". Train and validate a model with the ai-training kit in EndoQI Capture.',
+                  style: TextStyle(color: t.ink, fontSize: 13)),
+            ),
+            const SizedBox(height: sp3),
+            Wrap(spacing: sp4, runSpacing: sp4, crossAxisAlignment: WrapCrossAlignment.end, children: [
+              OutlinedButton.icon(
+                onPressed: app.ai.loading
+                    ? null
+                    : () async {
+                        final r = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['onnx']);
+                        if (r?.path == null) return;
+                        final ok = await app.ai.installModel(r!.path!);
+                        if (context.mounted) toast(context, ok ? 'AI model loaded and tested' : app.ai.error);
+                        setState(() {});
+                      },
+                icon: const Icon(Icons.memory_outlined),
+                label: Text(s.aiModel.isEmpty ? 'Load model (.onnx)…' : 'Model: ${s.aiModel.split(RegExp(r'[\\/]')).last}  (change)'),
+              ),
+              if (s.aiModel.isNotEmpty)
+                TextButton(
+                    onPressed: () async {
+                      await app.ai.setEnabled(false);
+                      app.ai.engine.close();
+                      s.aiModel = '';
+                      save('AI model removed');
+                      setState(() {});
+                    },
+                    child: const Text('Remove model')),
+              LabeledField('Sensitivity: confidence threshold', TextIn(s.aiConf.toStringAsFixed(2), (v) => s.aiConf = (double.tryParse(v) ?? s.aiConf).clamp(0.05, 0.95), numeric: true), width: 230),
+              LabeledField('Frames before a box shows', SelectIn('${s.aiMinHits}', const [('1', '1 – fastest'), ('2', '2 – recommended'), ('3', '3'), ('4', '4 – fewest false alarms')], (v) => setState(() { s.aiMinHits = int.parse(v); save(); })), width: 220),
+              LabeledField('AI frames per second (max)', SelectIn('${s.aiMaxFps}', const [('5', '5'), ('10', '10'), ('15', '15'), ('20', '20')], (v) => setState(() { s.aiMaxFps = int.parse(v); save(); })), width: 200),
+              LabeledField('Model input size (if unknown)', SelectIn('${s.aiImgsz}', const [('320', '320'), ('416', '416'), ('512', '512'), ('640', '640'), ('800', '800')], (v) => setState(() { s.aiImgsz = int.parse(v); save(); })), width: 200),
+              OutlinedButton(onPressed: () => _pickKey((k) => s.aiKey = k), child: Text('AI on/off key: ${s.aiKey}  (change)')),
+              FilledButton(onPressed: () => save('Settings saved'), child: const Text('Save')),
+            ]),
+            const SizedBox(height: sp2),
+            Wrap(spacing: sp5, children: [
+              for (final (label, get, set) in [
+                ('Soft beep on each new detection', () => s.aiBeep, (bool v) => s.aiBeep = v),
+                ('Save a still (tag "Polyp") on each new detection', () => s.aiSnapshot, (bool v) => s.aiSnapshot = v),
+                ('Show confidence % on the box', () => s.aiShowConf, (bool v) => s.aiShowConf = v),
+              ])
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Checkbox(value: get(), onChanged: (v) => setState(() { set(v ?? false); save(); })),
+                  Text(label, style: TextStyle(color: t.ink, fontSize: 13)),
+                ]),
+            ]),
+            if (app.ai.statusLine().isNotEmpty)
+              Text(app.ai.statusLine(), style: TextStyle(color: app.ai.error.isNotEmpty ? t.danger : t.inkMuted, fontSize: 12)),
+          ]),
+        ),
+      ),
+      Panel(
         title: 'Quality monitoring',
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Wrap(spacing: sp4, runSpacing: sp4, crossAxisAlignment: WrapCrossAlignment.end, children: [

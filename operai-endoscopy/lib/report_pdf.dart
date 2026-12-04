@@ -89,6 +89,11 @@ Future<Uint8List> buildReportPdf(Store store, Procedure p) async {
       ]),
       h4('Procedure details'),
       kv(summaryLines(p)),
+      if (p.aiSummary.isNotEmpty)
+        pw.Padding(
+          padding: const pw.EdgeInsets.only(top: 4),
+          child: pw.Text('${p.aiSummary} AI is an aid only; all findings were assessed by the endoscopist.', style: pw.TextStyle(fontSize: 8.5, color: muted, fontStyle: pw.FontStyle.italic)),
+        ),
       if (imgs.isNotEmpty) ...[
         h4('Images'),
         pw.GridView(

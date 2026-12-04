@@ -289,6 +289,7 @@ final qiDefs = <String, List<QI>>{
     QI('adr', 'Adenoma detection rate', QK.prop, (35, 35), 'ASGE/ACG 2024', den: adrElig, nm: (p, s) => n0(p, 'adenomas') > 0),
     QI('apc', 'Adenomas per colonoscopy', QK.mean, (0.6, 0.6), 'ASGE/ACG 2024', den: adrElig, val: (p) => n0(p, 'adenomas')),
     QI('ssldr', 'SSL detection rate', QK.prop, (6, 6), 'ASGE/ACG 2024', den: adrElig, nm: (p, s) => n0(p, 'ssl') > 0),
+    QI('cade', 'AI / CADe used (eligible colonoscopies)', QK.prop, (null, null), 'Track (no guideline target)', den: adrElig, nm: (p, s) => fs(p, 'cade') == 'yes'),
     QI('cir', 'Caecal intubation rate', QK.prop, (95, 95), 'ASGE/ACG 2024', den: (p, s) => _yn(p, 'cecum_reached'), nm: (p, s) => fs(p, 'cecum_reached') == 'yes'),
     QI('photo', 'Caecal photo-documentation', QK.prop, (95, 95), 'Unit default', den: (p, s) => fs(p, 'cecum_reached') == 'yes', nm: (p, s) => fs(p, 'cecum_photo') == 'yes'),
     QI('prep', 'Adequate bowel prep (BBPS ≥2 each segment)', QK.prop, (90, 90), 'ASGE/ACG 2024',

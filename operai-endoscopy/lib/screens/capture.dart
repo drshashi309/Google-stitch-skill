@@ -3,10 +3,15 @@
 // stills are JPEG, recordings are H.264 MP4. Foot pedals that type a key work via the capture/record keys.
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:camera/camera.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:path/path.dart' as pth;
+import '../ai/cade_controller.dart';
+import '../ai/cade_core.dart';
 import '../app_state.dart';
 import '../models.dart';
 import '../schema.dart';
@@ -39,6 +44,9 @@ class CaptureScreenState extends State<CaptureScreen> {
   DateTime? recStart;
   String tag = '';
   Timer? ticker;
+  final _previewKey = GlobalKey();
+  int _blackFrames = 0;
+  bool _useStills = false;
 
   AppState get app => widget.app;
 
@@ -47,10 +55,14 @@ class CaptureScreenState extends State<CaptureScreen> {
     super.initState();
     _listCameras();
     ticker = Timer.periodic(const Duration(seconds: 1), (_) => mounted ? setState(() {}) : null);
+    app.ai.grabber = _grabFrame;
+    app.ai.onSnapshot = (_) => capture(ai: true);
   }
 
   @override
   void dispose() {
+    if (app.ai.grabber == _grabFrame) app.ai.grabber = null;
+    app.ai.onSnapshot = null;
     ticker?.cancel();
     if (recording) unawaited(_stopRecording());
     ctl?.dispose();
@@ -102,10 +114,47 @@ class CaptureScreenState extends State<CaptureScreen> {
     return true;
   }
 
+  /// A frame for the AI. Normally a downscaled copy of the live preview (fast, no disk writes). If the capture card's
+  /// preview cannot be copied (frames come back black), it falls back to stills from the camera (slower).
+  Future<Frame?> _grabFrame() async {
+    final c = ctl;
+    if (c == null || !c.value.isInitialized || !mounted) return null;
+    if (!_useStills) {
+      final ro = _previewKey.currentContext?.findRenderObject();
+      if (ro is! RenderRepaintBoundary || !ro.hasSize || ro.size.width < 10) return null;
+      final ratio = math.min(1.0, math.max(app.ai.engine.size, 320) / ro.size.width);
+      final img = await ro.toImage(pixelRatio: ratio);
+      final bd = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+      final f = (rgba: bd!.buffer.asUint8List(), w: img.width, h: img.height);
+      img.dispose();
+      if (meanLuma(f.rgba) < 2) {
+        if (++_blackFrames >= 15) {
+          _useStills = true;
+          app.ai.source = 'camera stills';
+        }
+        return null;
+      }
+      _blackFrames = 0;
+      app.ai.source = 'preview';
+      return f;
+    }
+    if (recording) return null; // stills would interrupt the recording on some cards
+    final x = await c.takePicture();
+    final file = File(x.path);
+    final codec = await ui.instantiateImageCodec(await file.readAsBytes(), targetWidth: math.max(app.ai.engine.size, 320));
+    final img = (await codec.getNextFrame()).image;
+    final bd = await img.toByteData(format: ui.ImageByteFormat.rawRgba);
+    final f = (rgba: bd!.buffer.asUint8List(), w: img.width, h: img.height);
+    img.dispose();
+    codec.dispose();
+    unawaited(file.delete().catchError((_) => file));
+    return f;
+  }
+
   String _stamp() => DateTime.now().toIso8601String().substring(11, 19).replaceAll(':', '');
 
-  Future<void> capture() async {
-    if (!_ready()) return;
+  Future<void> capture({bool ai = false}) async {
+    if (ai ? (app.cur == null || ctl == null || !ctl!.value.isInitialized) : !_ready()) return;
     final p = app.cur!;
     try {
       final x = await ctl!.takePicture();
@@ -113,9 +162,13 @@ class CaptureScreenState extends State<CaptureScreen> {
       final rel = app.store.importFile(p, 'images', x.path, '${n.toString().padLeft(3, '0')}_${_stamp()}${pth.extension(x.path).isEmpty ? '.jpg' : pth.extension(x.path)}');
       final size = ctl!.value.previewSize;
       app.addImage(ImageRec(
-          procId: p.id, file: rel, tag: _tag(p), w: size?.width.toInt() ?? 0, h: size?.height.toInt() ?? 0,
-          inReport: app.imgs.where((i) => i.inReport).length < app.s.reportImages));
-      _afterCapture(p);
+          procId: p.id, file: rel, tag: ai && landmarks[p.type]!.contains('Polyp') ? 'Polyp' : _tag(p), w: size?.width.toInt() ?? 0, h: size?.height.toInt() ?? 0,
+          inReport: !ai && app.imgs.where((i) => i.inReport).length < app.s.reportImages));
+      if (ai) {
+        if (mounted) setState(() {});
+      } else {
+        _afterCapture(p);
+      }
     } catch (e) {
       if (mounted) toast(context, 'Capture failed: $e');
     }
@@ -217,13 +270,34 @@ class CaptureScreenState extends State<CaptureScreen> {
         aspectRatio: (ctl?.value.isInitialized ?? false) ? ctl!.value.aspectRatio : 16 / 9,
         child: Stack(fit: StackFit.expand, children: [
           if (ctl != null && ctl!.value.isInitialized)
-            CameraPreview(ctl!)
+            RepaintBoundary(key: _previewKey, child: CameraPreview(ctl!))
           else
             Center(
                 child: Padding(
               padding: const EdgeInsets.all(sp6),
               child: Text(camError ?? 'Choose the capture card and press "Start video".', textAlign: TextAlign.center, style: TextStyle(color: t.inkMuted, fontSize: 16)),
             )),
+          IgnorePointer(
+            child: ListenableBuilder(
+              listenable: app.ai,
+              builder: (context, _) => CustomPaint(painter: _BoxPainter(app.ai, app.s.aiShowConf)),
+            ),
+          ),
+          Positioned(
+            left: 12,
+            top: 10,
+            child: ListenableBuilder(
+              listenable: app.ai,
+              builder: (context, _) => Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(color: const Color(0x8C000000), borderRadius: BorderRadius.circular(10)),
+                child: Text(
+                  app.ai.enabled ? 'AI ON${app.ai.fps > 0 ? ' · ${app.ai.fps.toStringAsFixed(0)} fps' : ''} · alerts ${app.ai.alerts}' : 'AI off',
+                  style: TextStyle(color: app.ai.enabled ? aiGreen : const Color(0xFFCBD5E1), fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
+          ),
           IgnorePointer(child: AnimatedOpacity(opacity: flash ? 0.7 : 0, duration: const Duration(milliseconds: 80), child: Container(color: Colors.white))),
           if (p != null)
             Positioned(
@@ -315,6 +389,28 @@ class CaptureScreenState extends State<CaptureScreen> {
                 ),
               ),
             ]),
+            const SizedBox(height: sp3),
+            ListenableBuilder(
+              listenable: app.ai,
+              builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                app.ai.enabled
+                    ? FilledButton.icon(
+                        style: FilledButton.styleFrom(backgroundColor: const Color(0xFF137A3D), foregroundColor: Colors.white, minimumSize: const Size(0, 44)),
+                        onPressed: app.ai.toggle,
+                        icon: const Icon(Icons.center_focus_strong_outlined),
+                        label: Text('AI polyp detection ON  [${app.s.aiKey}]'))
+                    : OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                        onPressed: app.ai.loading ? null : app.ai.toggle,
+                        icon: const Icon(Icons.center_focus_weak_outlined),
+                        label: Text('AI polyp detection OFF  [${app.s.aiKey}]')),
+                if (app.ai.statusLine().isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Text(app.ai.statusLine(), style: TextStyle(color: app.ai.error.isNotEmpty ? t.danger : t.inkMuted, fontSize: 12)),
+                  ),
+              ]),
+            ),
             const SizedBox(height: sp2),
             TextButton.icon(onPressed: addFromFiles, icon: const Icon(Icons.add_photo_alternate_outlined, size: 18), label: const Text('Add images from files')),
           ]),
@@ -361,4 +457,40 @@ class CaptureScreenState extends State<CaptureScreen> {
       }),
     );
   }
+}
+
+const aiGreen = Color(0xFF22E06B);
+
+/// Green boxes around suspected polyps. Box coordinates are in AI-frame pixels; the frame has the preview's aspect.
+class _BoxPainter extends CustomPainter {
+  final CadeController ai;
+  final bool showConf;
+  _BoxPainter(this.ai, this.showConf) : super(repaint: ai);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!ai.enabled || ai.frameW == 0) return;
+    final sx = size.width / ai.frameW, sy = size.height / ai.frameH;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final pen = Paint()
+      ..color = aiGreen
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+    final shadow = Paint()
+      ..color = const Color(0x99000000)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 5;
+    for (final Track t in ai.tracker.visible(now)) {
+      final r = RRect.fromRectAndRadius(Rect.fromLTRB(t.box.x1 * sx - 4, t.box.y1 * sy - 4, t.box.x2 * sx + 4, t.box.y2 * sy + 4), const Radius.circular(6));
+      canvas.drawRRect(r, shadow);
+      canvas.drawRRect(r, pen);
+      if (showConf) {
+        final tp = TextPainter(text: TextSpan(text: '${(t.conf * 100).round()}%', style: const TextStyle(color: aiGreen, fontSize: 12, fontWeight: FontWeight.w700)), textDirection: TextDirection.ltr)..layout();
+        tp.paint(canvas, Offset(r.left + 3, r.top - 16 < 0 ? r.bottom + 2 : r.top - 16));
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BoxPainter old) => true;
 }

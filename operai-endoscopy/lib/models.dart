@@ -83,13 +83,14 @@ class Procedure {
   int created, updated;
   int? finalised;
   String exportedAt; // last time sent to OPERAI Clinic outbox
+  Map<String, dynamic> ai; // AI polyp detection log: model, activeSecs, alerts, alertsWithdrawal, events (see ai/cade_controller.dart)
 
   Procedure({
     String? id, required this.type, this.site = '', this.endoscopist = '', this.assistant = '', String? date,
     String? time, this.uhid = '', this.name = '', this.age, this.sex = '', this.phone = '', this.referrer = '',
     this.status = 'draft', this.orderId = '', Map<String, dynamic>? f, Map<String, int>? timers,
     List<AdverseEvent>? aes, FollowUp? fu24, FollowUp? fu30, List<VideoRec>? videos, int? created, int? updated,
-    this.finalised, this.exportedAt = '',
+    this.finalised, this.exportedAt = '', Map<String, dynamic>? ai,
   })  : id = id ?? uid('P'),
         date = date ?? today(),
         time = time ?? nowTime(),
@@ -99,6 +100,7 @@ class Procedure {
         fu24 = fu24 ?? FollowUp(),
         fu30 = fu30 ?? FollowUp(),
         videos = videos ?? [],
+        ai = ai ?? {},
         created = created ?? DateTime.now().millisecondsSinceEpoch,
         updated = updated ?? DateTime.now().millisecondsSinceEpoch;
 
@@ -110,6 +112,7 @@ class Procedure {
         'status': status, 'orderId': orderId, 'f': f, 'timers': timers, 'aes': aes.map((a) => a.toJson()).toList(),
         'fu24': fu24.toJson(), 'fu30': fu30.toJson(), 'videos': videos.map((v) => v.toJson()).toList(),
         'created': created, 'updated': updated, 'finalised': finalised, 'exportedAt': exportedAt,
+        if (ai.isNotEmpty) 'ai': ai,
       };
 
   factory Procedure.fromJson(Map<String, dynamic> j) => Procedure(
@@ -124,7 +127,17 @@ class Procedure {
         fu30: FollowUp.fromJson(j['fu30'] == null ? null : Map<String, dynamic>.from(j['fu30'])),
         videos: ((j['videos'] ?? []) as List).map((v) => VideoRec.fromJson(Map<String, dynamic>.from(v))).toList(),
         created: j['created'], updated: j['updated'], finalised: j['finalised'], exportedAt: j['exportedAt'] ?? '',
+        ai: j['ai'] is Map ? Map<String, dynamic>.from(j['ai']) : null,
       );
+
+  /// One line for the report when the AI was used, else ''.
+  String get aiSummary {
+    final secs = (ai['activeSecs'] as num?) ?? 0;
+    if (secs <= 0) return '';
+    final n = ai['alerts'] ?? 0, nw = ai['alertsWithdrawal'] ?? 0;
+    return 'AI-assisted polyp detection (CADe) was used for ${(secs / 60).toStringAsFixed(1)} min: $n AI alert${n == 1 ? '' : 's'}'
+        '${type == 'colon' ? ' ($nw during withdrawal)' : ''}. Model: ${ai['model'] ?? 'unknown'}.';
+  }
 
   String encode() => jsonEncode(toJson());
 }

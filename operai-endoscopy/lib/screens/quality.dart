@@ -21,6 +21,48 @@ class _QualityScreenState extends State<QualityScreen> {
 
   AppState get app => widget.app;
 
+  /// ADR with vs without AI (CADe), per endoscopist. Observational: case mix and AI use are not randomised.
+  Widget _aiPanel(List<(String, List<Procedure>, List<Procedure>)> groups) {
+    final t = context.tok;
+    String pct((int, int) r) {
+      if (r.$2 == 0) return '–';
+      final ci = wilson(r.$1, r.$2);
+      return '${(r.$1 / r.$2 * 100).toStringAsFixed(1)}%\n${r.$1}/${r.$2} · ${(ci.$1! * 100).toStringAsFixed(1)}–${(ci.$2! * 100).toStringAsFixed(1)}%';
+    }
+
+    return Panel(
+      title: 'AI polyp detection (CADe): ADR with and without AI',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SimpleTable(
+          headers: const ['Endoscopist', 'ADR with AI', 'ADR without AI', 'Difference', 'AI used', 'AI alerts per case'],
+          widths: const {0: 220, 1: 170, 2: 170, 3: 130, 4: 110, 5: 150},
+          numeric: const {1, 2, 3, 4, 5},
+          rows: [
+            for (final g in groups)
+              () {
+                final r = adrByAi(g.$2, app.s.q);
+                final a = r.withAi, b = r.withoutAi;
+                final diff = a.$2 > 0 && b.$2 > 0 ? (a.$1 / a.$2 - b.$1 / b.$2) * 100 : null;
+                return <Widget>[
+                  Text(g.$1),
+                  Text(pct(a), textAlign: TextAlign.right),
+                  Text(pct(b), textAlign: TextAlign.right),
+                  Text(diff == null ? '–' : '${diff > 0 ? '+' : ''}${diff.toStringAsFixed(1)} points'),
+                  Text(r.all == 0 ? '–' : '${(r.aiCases / r.all * 100).round()}%'),
+                  Text(r.alertsPerCase == null ? '–' : r.alertsPerCase!.toStringAsFixed(1)),
+                ];
+              }(),
+          ],
+        ),
+        const SizedBox(height: sp2),
+        Text('"With AI" = the AI / CADe used field is Yes (set automatically after 30 s of AI use). This is an observational comparison, '
+            'not a trial: case mix may differ, so judge differences with the confidence intervals and at least 100 cases in each column. '
+            'Randomised trials of CADe mostly report absolute ADR gains of about 5–10 points; some real-world studies found little or no gain.',
+            style: TextStyle(color: t.inkMuted, fontSize: 12)),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.tok;
@@ -112,6 +154,7 @@ class _QualityScreenState extends State<QualityScreen> {
       Text('Green: target met · Amber: minimum met, or above a "lower is better" target but not significantly · Red: below standard · '
           'Grey: fewer than ${qs.minN} cases (${qs.adrMinN} for ADR/APC/SSLDR). Brackets: 95% Wilson interval. Volume counts the 12 months before "To".',
           style: TextStyle(color: t.inkMuted, fontSize: 12)),
+      if (type == 'colon' && inPeriod.isNotEmpty) ...[const SizedBox(height: sp5), _aiPanel(groups.where((g) => !g.$1.startsWith('Centre: ') && !g.$1.contains(' @ ')).toList())],
       const SizedBox(height: sp5),
       Wrap(spacing: sp5, runSpacing: sp5, children: [
         if (type == 'colon')

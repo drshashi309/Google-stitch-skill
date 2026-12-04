@@ -22,6 +22,12 @@ class AppSettings {
   Map<String, Map<String, List<num?>>> targets = {};
   String operaiInbox = '', operaiOutbox = ''; // empty = <data>/operai/inbox and outbox
   bool autoSendToClinic = true;
+  // AI polyp detection (CADe)
+  String aiModel = ''; // path relative to the data folder (models/...) or absolute
+  double aiConf = 0.35;
+  int aiMinHits = 2, aiMaxFps = 10, aiImgsz = 640;
+  bool aiOn = false, aiBeep = false, aiSnapshot = false, aiShowConf = false;
+  String aiKey = 'F7';
 
   QSettings get q => QSettings(adrMinAge: adrMinAge, adrScope: adrScope, minN: minN, adrMinN: adrMinN);
 
@@ -37,6 +43,8 @@ class AppSettings {
         'minN': minN, 'adrMinN': adrMinN, 'reportImages': reportImages, 'adrScope': adrScope,
         'baselineCost': baselineCost, 'currency': currency, 'targets': targets, 'operaiInbox': operaiInbox,
         'operaiOutbox': operaiOutbox, 'autoSendToClinic': autoSendToClinic,
+        'aiModel': aiModel, 'aiConf': aiConf, 'aiMinHits': aiMinHits, 'aiMaxFps': aiMaxFps, 'aiImgsz': aiImgsz,
+        'aiOn': aiOn, 'aiBeep': aiBeep, 'aiSnapshot': aiSnapshot, 'aiShowConf': aiShowConf, 'aiKey': aiKey,
       };
 
   static AppSettings fromJson(Map<String, dynamic> j) {
@@ -64,6 +72,16 @@ class AppSettings {
     s.operaiInbox = g('operaiInbox', s.operaiInbox);
     s.operaiOutbox = g('operaiOutbox', s.operaiOutbox);
     s.autoSendToClinic = g('autoSendToClinic', s.autoSendToClinic);
+    s.aiModel = g('aiModel', s.aiModel);
+    s.aiConf = g<num>('aiConf', s.aiConf).toDouble();
+    s.aiMinHits = g('aiMinHits', s.aiMinHits);
+    s.aiMaxFps = g('aiMaxFps', s.aiMaxFps);
+    s.aiImgsz = g('aiImgsz', s.aiImgsz);
+    s.aiOn = g('aiOn', s.aiOn);
+    s.aiBeep = g('aiBeep', s.aiBeep);
+    s.aiSnapshot = g('aiSnapshot', s.aiSnapshot);
+    s.aiShowConf = g('aiShowConf', s.aiShowConf);
+    s.aiKey = g('aiKey', s.aiKey);
     final t = j['targets'];
     if (t is Map) {
       s.targets = t.map((type, m) => MapEntry('$type', (m as Map).map((k, v) => MapEntry('$k', List<num?>.from(v)))));
