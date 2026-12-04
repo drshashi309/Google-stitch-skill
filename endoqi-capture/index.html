@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EndoQI Capture</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="noprint">
+  <div class="brand"><b>EndoQI Capture</b><span id="hdrInfo"></span></div>
+  <nav id="nav">
+    <button data-tab="worklist" class="active">Worklist</button>
+    <button data-tab="capture">Capture</button>
+    <button data-tab="report">Report</button>
+    <button data-tab="followup">Follow-up <span id="fuBadge" class="pill"></span></button>
+    <button data-tab="quality">Quality</button>
+    <button data-tab="settings">Settings</button>
+    <button data-tab="help">Help</button>
+  </nav>
+</header>
+
+<main class="noprint">
+<!-- ================= WORKLIST ================= -->
+<section id="worklist" class="active">
+  <div class="card">
+    <div class="row">
+      <button class="btn" id="btnNew">+ New procedure</button>
+      <label>Type<select id="wlType"><option value="">All</option></select></label>
+      <label>Centre<select id="wlSite"><option value="">All</option></select></label>
+      <label>Status<select id="wlStatus"><option value="">All</option><option value="draft">Draft</option><option value="final">Final</option></select></label>
+      <label>Search<input id="wlSearch" placeholder="UHID, name, endoscopist…"></label>
+    </div>
+  </div>
+  <div class="card"><div class="scroll" id="wlTable"></div></div>
+</section>
+
+<!-- ================= CAPTURE ================= -->
+<section id="capture">
+  <div class="capgrid">
+    <div class="card videocard">
+      <div class="row" style="margin-bottom:8px">
+        <label>Video source<select id="capDevice"></select></label>
+        <label>Resolution<select id="capRes"><option value="1280x720">HD 720p</option><option value="1920x1080">Full HD 1080p</option><option value="3840x2160">4K UHD 2160p</option></select></label>
+        <label>FPS<select id="capFps"><option>25</option><option>30</option><option>50</option><option>60</option></select></label>
+        <button class="btn sec" id="btnStartVideo">Start video</button>
+        <span class="help" id="capActual"></span>
+      </div>
+      <div class="videowrap" id="videoWrap">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="overlay" id="overlay"></div>
+        <div class="flash" id="flash"></div>
+        <div class="recdot" id="recDot">● REC <span id="recTime">00:00</span></div>
+        <div class="novideo" id="noVideo">Connect the endoscopy processor through an HDMI/SDI-to-USB capture card, then press <b>Start video</b>.</div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <div id="capProc" class="help">No procedure selected. Create or open one in the Worklist.</div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <button class="btn big" id="btnCapture" title="Capture image">📷 Capture <kbd id="kCap"></kbd></button>
+          <button class="btn big rec" id="btnRecord" title="Record video">⏺ Record <kbd id="kRec"></kbd></button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label style="flex:1">Tag next image<select id="capTag"></select></label>
+          <label class="chk"><input type="checkbox" id="autoAdvance" checked> auto-advance</label>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Procedure timers</h3>
+        <div id="timerBtns" class="timers"></div>
+        <div id="timerInfo" class="help"></div>
+      </div>
+      <div class="card">
+        <h3>Images (<span id="nImgs">0</span>)</h3>
+        <div class="gallery" id="capGallery"></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="btnToReport">Go to report →</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REPORT ================= -->
+<section id="report">
+  <div id="repEmpty" class="card">Select a procedure in the Worklist.</div>
+  <div id="repBody" style="display:none">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="repTitle" style="margin:0"></h2>
+        <div class="row">
+          <span id="repStatus" class="pill"></span>
+          <button class="btn sec" id="btnRepCapture">Capture</button>
+          <button class="btn sec" id="btnPrint">Print / PDF</button>
+          <button class="btn" id="btnFinal">Finalise report</button>
+        </div>
+      </div>
+      <div id="repMissing" class="warn" style="display:none;margin-top:10px"></div>
+    </div>
+    <div class="card"><h3>Patient &amp; procedure</h3><div class="formgrid" id="repPatient"></div></div>
+    <div class="card"><h3>Pre-procedure</h3><div class="formgrid" id="repCommon"></div></div>
+    <div class="card"><h3 id="repSpecTitle">Procedure details</h3><div class="formgrid" id="repSpecific"></div></div>
+    <div class="card"><h3>Images for the report</h3><div class="gallery big" id="repGallery"></div><p class="help">Tick the images to print (up to the number set in Settings). Drag order = capture order.</p></div>
+    <div class="card"><h3>Findings &amp; plan</h3><div class="formgrid" id="repOutcome"></div></div>
+    <div class="card">
+      <h3>Adverse events <span class="help">(AGREE grade + AIG-AGREE economic suffix)</span></h3>
+      <div id="aeList"></div>
+      <details id="aeAdd"><summary class="btn sec" style="display:inline-block">+ Record adverse event</summary>
+        <form id="aeForm" class="formgrid" style="margin-top:10px"></form>
+      </details>
+    </div>
+    <div class="card"><h3>Follow-up</h3><div id="repFu"></div></div>
+  </div>
+</section>
+
+<!-- ================= FOLLOW-UP ================= -->
+<section id="followup">
+  <div class="card">
+    <h2>Follow-up worklist</h2>
+    <p class="help">Modelled on the AIG Hyderabad adverse-event audit: every patient is reviewed at 24 hours and contacted at 30 days (telephone call plus records check). Any event within 30 days is recorded and graded with AGREE, with the AIG economic suffix.</p>
+  </div>
+  <div class="card"><h3>24-hour review due</h3><div id="fu24"></div></div>
+  <div class="card"><h3>30-day call due</h3><div id="fu30"></div></div>
+  <div class="card"><h3>30-day call coming up (next 7 days)</h3><div id="fuSoon"></div></div>
+</section>
+
+<!-- ================= QUALITY ================= -->
+<section id="quality">
+  <div class="card">
+    <div class="row">
+      <label>Procedure<select id="qType"></select></label>
+      <label>From<input type="date" id="qFrom"></label>
+      <label>To<input type="date" id="qTo"></label>
+      <button class="btn sec" data-period="12">Last 12 months</button>
+      <button class="btn sec" data-period="24">Last 24 months</button>
+      <label>Centre<select id="qSite"><option value="">All centres</option></select></label>
+      <label>Endoscopist<select id="qEndo"><option value="">All</option></select></label>
+    </div>
+    <p class="help" style="margin-bottom:0">Green = aspirational target met · Amber = minimum met (or, for rare complications, above target but not statistically significant) · Red = below standard · Grey = too few cases or no target. Volume is always the last 12 months ending on the "To" date. Use 24 months for ADR if you do fewer than 150 colonoscopies a year.</p>
+  </div>
+  <div class="card"><h3 id="qTitle"></h3><div class="scroll" id="qTable"></div></div>
+  <div class="grid2" id="qCharts">
+    <div class="card"><h3>ADR funnel plot (endoscopists)</h3><div id="qFunnel"></div></div>
+    <div class="card"><h3>Cumulative performance vs target (VLAD)</h3>
+      <div class="row"><label>Indicator<select id="vladMetric"></select></label></div>
+      <div id="qVlad"></div>
+      <p class="help">Each case moves the line up by (1 − target) if the standard is met, or down by the target if not. A line trending downwards means below target; it gives early warning long before 100 cases.</p></div>
+  </div>
+  <div class="card"><h3>Adverse events — AGREE grade × AIG economic suffix</h3><div id="qAE"></div></div>
+  <div class="card">
+    <h3>Export</h3>
+    <div class="row">
+      <button class="btn sec" id="btnExportType">Export this procedure type (CSV)</button>
+      <button class="btn sec" id="btnExportQA">Colonoscopy export for the colonoscopy-qa toolkit (CSV)</button>
+      <button class="btn sec" id="btnExportAE">Adverse-event register (CSV)</button>
+    </div>
+    <p class="help">Exports contain UHID but no patient names.</p>
+  </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section id="settings">
+  <div class="card">
+    <h3>Hospital (report header)</h3>
+    <div class="formgrid">
+      <label>Hospital / clinic name<input id="sHospital"></label>
+      <label>Address<input id="sAddress"></label>
+      <label>Phone<input id="sPhone"></label>
+      <label>Logo (PNG/JPG)<input type="file" id="sLogo" accept="image/*"></label>
+      <label>Centres (comma-separated)<input id="sSites"></label>
+      <label>Endoscopists (comma-separated)<input id="sEndos"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Capture</h3>
+    <div class="formgrid">
+      <label>Default resolution<select id="sRes"><option value="1280x720">HD 720p</option><option value="1920x1080">Full HD 1080p</option><option value="3840x2160">4K UHD</option></select></label>
+      <label>Image format<select id="sFmt"><option value="jpeg">JPEG (smaller)</option><option value="png">PNG (lossless)</option></select></label>
+      <label>Capture key / foot pedal<input id="sCapKey" readonly placeholder="click, then press key/pedal"></label>
+      <label>Record key<input id="sRecKey" readonly placeholder="click, then press key"></label>
+      <label>Images per printed report<select id="sRepImgs"><option>4</option><option>6</option><option>8</option><option>9</option><option>12</option></select></label>
+      <label>Video save folder<button class="btn sec" type="button" id="sFolder">Choose folder…</button><span class="help" id="sFolderName">Videos download to the Downloads folder unless a folder is chosen (Chrome/Edge).</span></label>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quality settings</h3>
+    <div class="formgrid">
+      <label>ADR minimum age<input type="number" id="sAdrAge"></label>
+      <label>ADR denominator<select id="sAdrScope"><option value="all">Screening + FIT+ + surveillance + diagnostic</option><option value="screening">Screening + FIT+ only</option></select></label>
+      <label>Min. cases for a judgement (process measures)<input type="number" id="sMinN"></label>
+      <label>Min. cases for ADR / APC / SSLDR judgement<input type="number" id="sAdrMinN"></label>
+      <label>AIG economic baseline (cost of 1 day shared room + IV fluids/drugs)<input type="number" id="sBase"></label>
+      <label>Currency symbol<input id="sCur"></label>
+    </div>
+    <h3 style="margin-top:16px">Targets</h3>
+    <div class="row"><label>Procedure<select id="sTgtType"></select></label></div>
+    <div id="sTargets"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="btnSaveSettings">Save settings</button></div>
+  </div>
+  <div class="card">
+    <h3>Data</h3>
+    <div class="row">
+      <button class="btn sec" id="btnBackup">Backup (data only)</button>
+      <button class="btn sec" id="btnBackupImg">Backup with images</button>
+      <label class="btn sec filebtn">Restore backup<input type="file" id="restoreFile" accept=".json"></label>
+      <button class="btn sec" id="btnDemo">Load demo data</button>
+      <button class="btn danger" id="btnWipe">Delete all data</button>
+    </div>
+    <p class="help">All data (patients, images, reports) is stored only in this browser on this computer. Back up at least weekly to an encrypted drive.</p>
+  </div>
+</section>
+
+<!-- ================= HELP ================= -->
+<section id="help">
+  <div class="card help-text" id="helpText"></div>
+</section>
+</main>
+
+<!-- New procedure dialog -->
+<dialog id="dlgNew">
+  <form method="dialog" id="newForm">
+    <h3>New procedure</h3>
+    <div class="formgrid">
+      <label>Procedure *<select name="type" required></select></label>
+      <label>Centre *<select name="site" required></select></label>
+      <label>Endoscopist *<input name="endoscopist" list="endoList" required></label>
+      <label>Assistant / nurse<input name="assistant"></label>
+      <label>Date *<input type="date" name="date" required></label>
+      <label>Time<input type="time" name="time"></label>
+      <label>UHID / hospital no. *<input name="uhid" required></label>
+      <label>Patient name<input name="name"></label>
+      <label>Age *<input type="number" name="age" min="0" max="120" required></label>
+      <label>Sex<select name="sex"><option value="">—</option><option value="M">Male</option><option value="F">Female</option></select></label>
+      <label>Phone (for 30-day call)<input name="phone"></label>
+      <label>Referring doctor<input name="referrer"></label>
+    </div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button class="btn sec" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn sec" value="report">Create &amp; open report</button>
+      <button class="btn" value="capture">Create &amp; start capture</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="dlgImg"><img id="dlgImgEl" alt=""><form method="dialog"><button class="btn">Close</button></form></dialog>
+<datalist id="endoList"></datalist>
+<div class="toast noprint" id="toast"></div>
+<div id="printArea"></div>
+
+<script src="js/schema.js"></script>
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
