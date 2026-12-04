@@ -1,7 +1,7 @@
 # EndoQI Capture
 
 An offline, browser-based endoscopy **image/video capture + structured reporting + quality-monitoring** app for
-colonoscopy, EGD (upper GI endoscopy), ERCP and EUS. Original software, designed around published quality standards
+colonoscopy, EGD (upper GI endoscopy), ERCP and EUS, with optional **AI polyp detection (CADe)** during colonoscopy. Original software, designed around published quality standards
 and the AIG Hyderabad adverse-event audit method. It is **not** affiliated with, or a copy of, any commercial capture
 product.
 
@@ -11,7 +11,7 @@ product.
 
 ## Start it
 1. Install Python 3 (python.org), if it is not already installed.
-2. Double-click `start-endoqi.bat` (Windows) or run `./start-endoqi.sh` (Mac/Linux).
+2. Double-click `start-endoqi.bat` (Windows) or run `./start-endoqi.sh` (Mac/Linux). Both run `serve.py`.
    The app opens at `http://localhost:8765`. Keep the terminal window open.
    Camera access needs `localhost` or https, so opening `index.html` directly will not capture video.
 3. Use Chrome or Edge, which support 4K recording and saving to a folder.
@@ -30,6 +30,30 @@ product.
 4. **Follow-up**: 24-hour and 30-day lists (AIG method). Record adverse events with AGREE grade and AIG cost suffix (α–ε against a ₹3000 baseline).
 5. **Quality**: QIs per procedure type with target, 95% CI, minimum-n warnings, rolling period, by-site breakdown, ADR funnel and VLAD/CUSUM chart.
 6. **Exports**: CSVs per type, an adverse-event register, and a CSV compatible with `../colonoscopy-qa`. Back up regularly (Settings → Backup).
+
+## AI polyp detection (CADe)
+A real-time "second observer" for colonoscopy, similar in purpose to commercial CADe modules: a green box appears
+around anything the model thinks is a polyp. It is built for this app (own code, open models); it is **not** a copy of,
+or compatible with, any commercial product's model.
+
+- **Runs on this computer**, in the browser, with ONNX Runtime Web (`vendor/ort/`): on the graphics card (WebGPU) if
+  available, otherwise on the processor. No internet needed, no images leave the PC.
+- **Model**: none is included. Train one with [`ai-training/`](ai-training/README.md) (Google Colab notebook included) from
+  public polyp datasets, then load the `.onnx` file in **Settings → AI polyp detection** (or put it at `models/polyp.onnx`).
+- **Capture screen**: **AI detection** button or **F7** turns it on/off. A box shows only after it is seen in 2 frames
+  (adjustable) to reduce flicker. Optional soft beep and auto-snapshot (tag "Polyp") on each new detection.
+  **Open video file…** plays a recorded video so you can review it with the AI or test a model.
+- **Quality**: each new box is an *AI alert*, logged per procedure (alerts during withdrawal separately). After 30 s of AI
+  use the colonoscopy report's *AI / CADe used* field is set to Yes. The Quality tab shows the share of colonoscopies
+  with AI and **ADR with vs without AI** per endoscopist, with 95% CIs. The printed report notes AI use.
+  CSV exports include AI minutes, alerts and model name.
+- **Settings**: sensitivity (confidence threshold), frames needed before a box shows, AI frames per second, compute
+  device, input size, box colour, on/off key.
+
+**Limits.** The model misses polyps and gives false alarms (folds, bubbles, stool, instruments); quality depends entirely
+on its training data. Validate it on your own recorded withdrawals first (method in `ai-training/README.md`). It is not a
+cleared medical device: use it for research, audit, teaching and review, and get ethics/regulatory approval before
+clinical use.
 
 ## Standards used
 - Colonoscopy: ASGE/ACG 2024 quality indicators (ADR ≥35 %, caecal intubation ≥95 %, withdrawal ≥8 min, adequate prep ≥90 %, SSLDR ≥6 %); ESGE 2017; BSG/JAG 2016.

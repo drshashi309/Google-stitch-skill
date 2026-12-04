@@ -4,12 +4,15 @@ const DB = (() => {
   let db;
   function open() {
     return new Promise((res, rej) => {
-      const r = indexedDB.open("endoqi", 1);
-      r.onupgradeneeded = () => {
+      const r = indexedDB.open("endoqi", 2);
+      r.onupgradeneeded = e => {
         const d = r.result;
-        d.createObjectStore("procedures", { keyPath: "id" });
-        const im = d.createObjectStore("images", { keyPath: "id" });
-        im.createIndex("proc", "procId");
+        if (e.oldVersion < 1) {
+          d.createObjectStore("procedures", { keyPath: "id" });
+          const im = d.createObjectStore("images", { keyPath: "id" });
+          im.createIndex("proc", "procId");
+        }
+        if (e.oldVersion < 2) d.createObjectStore("models", { keyPath: "id" });   // AI polyp-detection model (v2)
       };
       r.onsuccess = () => { db = r.result; res(db); };
       r.onerror = () => rej(r.error);

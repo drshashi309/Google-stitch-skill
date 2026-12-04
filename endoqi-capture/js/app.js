@@ -36,7 +36,8 @@ function showTab(t) {
 }
 async function openProc(id, tab) {
   saveCur(true);
-  CUR = PROCS.find(p => p.id === id) || null;
+  const prev = CUR; CUR = PROCS.find(p => p.id === id) || null;
+  if (prev !== CUR) AI.procChanged();
   IMGS = CUR ? (await DB.imagesFor(CUR.id)).sort((a, b) => a.ts - b.ts) : [];
   for (const im of IMGS) if (!URLS.has(im.id)) URLS.set(im.id, URL.createObjectURL(im.blob));
   updateHeader();
@@ -76,7 +77,7 @@ async function createProc(fd, go) {
 }
 
 /* ============================ capture ============================ */
-const CAP = { stream: null, rec: null, chunks: [], recStart: 0, dir: null };
+const CAP = { stream: null, rec: null, chunks: [], recStart: 0, dir: null, file: null };
 async function listDevices() {
   try {
     const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
@@ -93,25 +94,40 @@ async function startVideo() {
   try {
     CAP.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { deviceId: dev ? { exact: dev } : undefined, width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: fps } } });
   } catch (e) { alert("Could not start video: " + e.message); return; }
-  $("video").srcObject = CAP.stream; $("noVideo").style.display = "none";
+  const vid = $("video"); vid.removeAttribute("src"); vid.controls = false; vid.loop = false; CAP.file = null;
+  vid.srcObject = CAP.stream; $("noVideo").style.display = "none";
   const st = CAP.stream.getVideoTracks()[0].getSettings();
   $("capActual").textContent = `Receiving ${st.width}×${st.height} @ ${Math.round(st.frameRate || fps)} fps` + (st.width < w ? " (device gives less than requested)" : "");
   if (dev) localStorage.setItem("endoqi.device", dev);
   await listDevices();
 }
 function stopVideo() { if (CAP.stream) { CAP.stream.getTracks().forEach(t => t.stop()); CAP.stream = null; } }
-async function captureImage() {
-  if (!CUR) { toast("Create or open a procedure first"); return; }
-  const v = $("video"); if (!CAP.stream || !v.videoWidth) { toast("Start the video first"); return; }
+// Play a recorded video file (retrospective review, teaching, or testing the AI without a live scope).
+function openVideoFile(file) {
+  if (!file) return;
+  if (CAP.rec) { toast("Stop recording first"); return; }
+  stopVideo();
+  const v = $("video"); if (CAP.file) URL.revokeObjectURL(v.src);
+  v.srcObject = null; v.src = URL.createObjectURL(file); v.controls = true; v.muted = true; CAP.file = file.name;
+  $("noVideo").style.display = "none";
+  v.onloadedmetadata = () => { $("capActual").textContent = `File: ${file.name} (${v.videoWidth}×${v.videoHeight}, ${Math.round(v.duration)} s)`; };
+  v.play().catch(() => { });
+}
+const hasVideo = () => !!(CAP.stream || CAP.file);
+async function captureImage(opt) {
+  opt = opt && opt.tag ? opt : {};   // called from buttons/keys (no options) or by the AI module ({tag, ai, conf, quiet})
+  if (!CUR) { if (!opt.quiet) toast("Create or open a procedure first"); return; }
+  const v = $("video"); if (!hasVideo() || !v.videoWidth) { if (!opt.quiet) toast("Start the video first"); return; }
   const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
   c.getContext("2d").drawImage(v, 0, 0);
   const fmt = S.imageFormat === "png" ? "image/png" : "image/jpeg";
   const blob = await new Promise(r => c.toBlob(r, fmt, S.jpegQuality));
-  const tag = $("capTag").value;
-  const im = { id: uid("I"), procId: CUR.id, blob, tag, ts: Date.now(), inReport: IMGS.filter(i => i.inReport).length < S.reportImages, w: c.width, h: c.height };
+  const tag = opt.tag || $("capTag").value;
+  const im = { id: uid("I"), procId: CUR.id, blob, tag, ts: Date.now(), inReport: !opt.ai && IMGS.filter(i => i.inReport).length < S.reportImages, w: c.width, h: c.height };
+  if (opt.ai) { im.ai = true; im.aiConf = Math.round(opt.conf * 100) / 100; }
   await DB.put("images", im); IMGS.push(im); URLS.set(im.id, URL.createObjectURL(blob));
   const fl = $("flash"); fl.classList.add("on"); setTimeout(() => fl.classList.remove("on"), 60);
-  if ($("autoAdvance").checked) { const s = $("capTag"); if (s.selectedIndex < s.options.length - 2) s.selectedIndex++; }
+  if (!opt.ai && $("autoAdvance").checked) { const s = $("capTag"); if (s.selectedIndex < s.options.length - 2) s.selectedIndex++; }
   deriveFromImages(); renderGallery("capGallery", false);
 }
 function deriveFromImages() {
@@ -128,11 +144,13 @@ function pickMime() { for (const m of ["video/webm;codecs=vp9", "video/webm;code
 function toggleRecord() {
   if (CAP.rec) { CAP.rec.stop(); return; }
   if (!CUR) { toast("Create or open a procedure first"); return; }
-  if (!CAP.stream) { toast("Start the video first"); return; }
-  const st = CAP.stream.getVideoTracks()[0].getSettings(), px = (st.width || 1920) * (st.height || 1080);
+  if (!hasVideo()) { toast("Start the video first"); return; }
+  const stream = CAP.stream || ($("video").captureStream ? $("video").captureStream() : null);
+  if (!stream) { toast("This browser cannot record a played file"); return; }
+  const st = CAP.stream ? stream.getVideoTracks()[0].getSettings() : { width: $("video").videoWidth, height: $("video").videoHeight }, px = (st.width || 1920) * (st.height || 1080);
   const bps = px >= 3840 * 2160 ? 40e6 : px >= 1920 * 1080 ? 12e6 : 6e6;
   const mime = pickMime();
-  try { CAP.rec = new MediaRecorder(CAP.stream, { mimeType: mime || undefined, videoBitsPerSecond: bps }); } catch (e) { alert("Recording not supported: " + e.message); return; }
+  try { CAP.rec = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: bps }); } catch (e) { alert("Recording not supported: " + e.message); return; }
   CAP.chunks = []; CAP.recStart = Date.now(); const proc = CUR;
   CAP.rec.ondataavailable = e => { if (e.data.size) CAP.chunks.push(e.data); };
   CAP.rec.onstop = async () => {
@@ -197,7 +215,7 @@ function renderGallery(el, big) {
   const tags = CUR ? LANDMARKS[CUR.type] : [];
   $(el).innerHTML = IMGS.map((im, i) => `<div class="thumb ${im.inReport ? "sel" : ""}"><img src="${URLS.get(im.id)}" data-zoom="${im.id}" alt="">
     <select data-imtag="${im.id}">${tags.concat(tags.includes(im.tag) ? [] : [im.tag]).map(t => `<option ${t === im.tag ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
-    <div class="row"><label class="chk"><input type="checkbox" data-imrep="${im.id}" ${im.inReport ? "checked" : ""}>report</label><span class="help">#${i + 1}</span><button class="btn sm danger" data-imdel="${im.id}">✕</button></div></div>`).join("") || `<p class="help">No images yet.</p>`;
+    <div class="row"><label class="chk"><input type="checkbox" data-imrep="${im.id}" ${im.inReport ? "checked" : ""}>report</label><span class="help">#${i + 1}${im.ai ? ` · AI ${Math.round((im.aiConf || 0) * 100)}%` : ""}</span><button class="btn sm danger" data-imdel="${im.id}">✕</button></div></div>`).join("") || `<p class="help">No images yet.</p>`;
 }
 async function galleryEvent(e) {
   const t = e.target;
@@ -320,6 +338,7 @@ function renderRepFu() {
   const p = CUR, s = x => x.status ? `<b>${esc(x.status)}</b> on ${esc(x.date)}${x.notes ? " – " + esc(x.notes) : ""}` : "not yet done";
   $("repFu").innerHTML = `<p>24-hour review: ${s(p.fu24)}<br>30-day call (due ${esc(addDays(p.date, 30))}): ${s(p.fu30)}</p>
    <div class="row"><button class="btn sm sec" data-fu="fu24|ok|${p.id}">24-h: no problems</button><button class="btn sm sec" data-fu="fu30|ok|${p.id}">30-day: no problems</button><button class="btn sm sec" data-fu="fu30|unreachable|${p.id}">30-day: unreachable</button></div>
+   ${aiSummary(p) ? `<p class="help" style="margin-top:8px">${esc(aiSummary(p))}</p>` : ""}
    ${p.videos.length ? `<p class="help" style="margin-top:8px">Videos: ${p.videos.map(v => esc(v.name) + ` (${v.secs}s, ${(v.size / 1e6).toFixed(1)} MB, ${esc(v.where)})`).join("; ")}</p>` : ""}`;
 }
 
@@ -377,14 +396,30 @@ function renderQuality() {
   $("qFunnel").parentElement.style.display = isColon ? "" : "none"; $("qCharts").style.gridTemplateColumns = isColon ? "" : "1fr";
   if (isColon) $("qFunnel").innerHTML = funnelSVG(inPeriod);
   const vm = $("vladMetric"); const prevV = vm.value;
-  vm.innerHTML = qs.filter(q => q.kind === "prop" && !q.lower).map(q => `<option value="${q.k}">${esc(q.l)}</option>`).join("");
+  vm.innerHTML = qs.filter(q => q.kind === "prop" && !q.lower && tgt(type, q) && tgt(type, q)[0] != null).map(q => `<option value="${q.k}">${esc(q.l)}</option>`).join("");
   if ([...vm.options].some(o => o.value === prevV)) vm.value = prevV;
   $("qVlad").innerHTML = vladSVG(type, endo ? inPeriod.filter(p => p.endoscopist === endo) : inPeriod, vm.value);
+  $("qAICard").style.display = isColon ? "" : "none";
+  if (isColon) $("qAI").innerHTML = aiCompareHTML(groups.filter(g => !/^Centre: |@/.test(g[0])));
   // AE matrix
   const aes = inPeriod.flatMap(p => (p.aes || []).map(a => a));
   const grades = AGREE.map(g => g[0]), econ = ["", "α", "β", "γ", "δ", "ε"];
   $("qAE").innerHTML = aes.length ? `<table><thead><tr><th>AGREE grade</th>${econ.map(e => `<th class="n">${e || "no cost"}</th>`).join("")}<th class="n">Total</th><th class="n">Rate</th></tr></thead><tbody>${grades.map(g => { const r = aes.filter(a => a.agree === g); return r.length ? `<tr><td>${g}</td>${econ.map(e => `<td class="n">${r.filter(a => (a.econ || "") === e).length || ""}</td>`).join("")}<td class="n"><b>${r.length}</b></td><td class="n">${(r.length / inPeriod.length * 100).toFixed(2)}%</td></tr>` : ""; }).join("")}</tbody></table>
     <p class="help">By type: ${[...new Set(aes.map(a => a.type))].map(t => `${esc(t)} ${aes.filter(a => a.type === t).length}`).join(" · ")}. Economic suffix: α ≈1×, β 2–5×, γ 6–20×, δ 21–50×, ε >50× the baseline (${esc(S.currency)}${S.baselineCost}).</p>` : `<p class="help">No adverse events recorded in this period.</p>`;
+}
+// ADR with vs without AI (CADe), per endoscopist. Observational: case mix and AI use are not randomised.
+function aiCompareHTML(groups) {
+  const q = QI.colon.find(x => x.k === "adr"), pct = v => v == null ? "–" : (v * 100).toFixed(1) + "%";
+  const cell = rows => { const el = rows.filter(p => q.den(p, S)), x = el.filter(p => q.num(p, S)).length, n = el.length, ci = wilson(x, n);
+    return { n, v: n ? x / n : null, html: n ? `${pct(x / n)}<br><span class="help">${x}/${n} · ${pct(ci[0])}–${pct(ci[1])}</span>` : "–" }; };
+  const body = groups.map(([name, rows]) => {
+    const yes = cell(rows.filter(p => p.f.cade === "yes")), no = cell(rows.filter(p => p.f.cade !== "yes"));
+    const logged = rows.filter(p => p.ai && p.ai.activeSecs > 0), alerts = logged.length ? logged.reduce((a, p) => a + (p.ai.alerts || 0), 0) / logged.length : null;
+    const diff = yes.v != null && no.v != null ? (yes.v - no.v) * 100 : null;
+    return `<tr><td>${esc(name)}</td><td class="n">${yes.html}</td><td class="n">${no.html}</td><td class="n">${diff == null ? "–" : (diff > 0 ? "+" : "") + diff.toFixed(1) + " points"}</td><td class="n">${rows.length ? (rows.filter(p => p.f.cade === "yes").length / rows.length * 100).toFixed(0) + "%" : "–"}</td><td class="n">${alerts == null ? "–" : alerts.toFixed(1)}</td></tr>`;
+  }).join("");
+  return body ? `<div class="scroll"><table><thead><tr><th>Endoscopist</th><th class="n">ADR with AI</th><th class="n">ADR without AI</th><th class="n">Difference</th><th class="n">AI used (% of colonoscopies)</th><th class="n">AI alerts per case (logged)</th></tr></thead><tbody>${body}</tbody></table></div>
+  <p class="help">ADR uses the same eligible colonoscopies as the main table; "with AI" = the <i>AI / CADe used</i> field is Yes (set automatically after 30 s of AI use). This is an observational comparison, not a trial: case mix may differ, so judge differences with the confidence intervals and at least 100 cases in each column. Randomised trials of CADe mostly report absolute ADR gains of about 5–10 points; some real-world studies found little or no gain.</p>` : `<p class="help">No colonoscopies in this period.</p>`;
 }
 function funnelSVG(rows) {
   const q = QI.colon.find(x => x.k === "adr"); const names = [...new Set(rows.map(p => p.endoscopist))];
@@ -421,8 +456,8 @@ function vladSVG(type, rows, key) {
 function exportType() {
   const { type, inPeriod } = qFilter();
   const keys = PROC_FIELDS[type].map(f => f.k).concat(COMMON_FIELDS.map(f => f.k), ["comfort", "satisfaction"]);
-  const rows = inPeriod.map(p => { const r = { id: p.id, date: p.date, site: p.site, endoscopist: p.endoscopist, uhid: p.uhid, age: p.age, sex: p.sex, status: p.status }; keys.forEach(k => r[k] = p.f[k]); r.adverse_events = (p.aes || []).map(a => `${a.type} ${a.agree}${a.econ ? "-" + a.econ : ""}`).join("; "); r.fu24 = p.fu24.status || ""; r.fu30 = p.fu30.status || ""; return r; });
-  download(`endoqi_${type}_${today()}.csv`, csv(rows, ["id", "date", "site", "endoscopist", "uhid", "age", "sex", "status"].concat(keys, ["adverse_events", "fu24", "fu30"])));
+  const rows = inPeriod.map(p => { const r = { id: p.id, date: p.date, site: p.site, endoscopist: p.endoscopist, uhid: p.uhid, age: p.age, sex: p.sex, status: p.status }; keys.forEach(k => r[k] = p.f[k]); r.adverse_events = (p.aes || []).map(a => `${a.type} ${a.agree}${a.econ ? "-" + a.econ : ""}`).join("; "); r.fu24 = p.fu24.status || ""; r.fu30 = p.fu30.status || ""; const a = p.ai || {}; r.ai_minutes = a.activeSecs ? Math.round(a.activeSecs / 6) / 10 : ""; r.ai_alerts = a.activeSecs ? a.alerts : ""; r.ai_alerts_withdrawal = a.activeSecs ? a.alertsWithdrawal : ""; r.ai_model = a.model || ""; return r; });
+  download(`endoqi_${type}_${today()}.csv`, csv(rows, ["id", "date", "site", "endoscopist", "uhid", "age", "sex", "status"].concat(keys, ["adverse_events", "fu24", "fu30", "ai_minutes", "ai_alerts", "ai_alerts_withdrawal", "ai_model"])));
 }
 function exportQA() {
   const rows = PROCS.filter(p => p.type === "colon").map(p => ({
@@ -439,6 +474,10 @@ function exportAE() {
 }
 
 /* ============================ printed report ============================ */
+function aiSummary(p) {
+  const a = p.ai; if (!a || !a.used || !(a.activeSecs > 0)) return "";
+  return `AI-assisted polyp detection (CADe) was used for ${Math.round(a.activeSecs / 60 * 10) / 10} min: ${a.alerts} AI alert${a.alerts === 1 ? "" : "s"}${p.type === "colon" ? ` (${a.alertsWithdrawal} during withdrawal)` : ""}. Model: ${a.model || "unknown"}.`;
+}
 function summaryLines(p) {
   const out = [];
   for (const fd of COMMON_FIELDS.concat(PROC_FIELDS[p.type])) {
@@ -467,6 +506,7 @@ async function printReport(id) {
    ${p.f.findings ? `<h4>Findings</h4><div>${esc(p.f.findings).replace(/\n/g, "<br>")}</div>` : ""}
    ${p.f.diagnosis ? `<h4>Diagnosis / impression</h4><div><b>${esc(p.f.diagnosis).replace(/\n/g, "<br>")}</b></div>` : ""}
    ${p.f.recommendations ? `<h4>Recommendations</h4><div>${esc(p.f.recommendations).replace(/\n/g, "<br>")}</div>` : ""}
+   ${aiSummary(p) ? `<p style="font-size:10.5px;color:#333"><i>${esc(aiSummary(p))} AI is an aid only; all findings were assessed by the endoscopist.</i></p>` : ""}
    ${intra.length ? `<h4>Intra-procedural events</h4><div>${intra.map(a => esc(`${a.type} (AGREE ${a.agree}) – ${a.notes || ""}`)).join("<br>")}</div>` : ""}
    ${p.type === "colon" && +p.f.polyps_removed > 0 ? `<p><i>Histology awaited; final surveillance interval will be confirmed with pathology.</i></p>` : ""}
    <div class="sign"><div>${p.status === "final" ? "" : "<b>DRAFT – not finalised</b>"}</div><div>____________________<br>${esc(p.endoscopist)}</div></div>
@@ -488,6 +528,10 @@ function renderSettings() {
   $("sHospital").value = S.hospital; $("sAddress").value = S.address; $("sPhone").value = S.phone; $("sSites").value = S.sites.join(", "); $("sEndos").value = S.endoscopists.join(", ");
   $("sRes").value = S.resolution; $("sFmt").value = S.imageFormat; $("sCapKey").value = S.captureKey; $("sRecKey").value = S.recordKey; $("sRepImgs").value = S.reportImages;
   $("sAdrAge").value = S.adrMinAge; $("sAdrScope").value = S.adrScope; $("sMinN").value = S.minN; $("sAdrMinN").value = S.adrMinN; $("sBase").value = S.baselineCost; $("sCur").value = S.currency;
+  $("sAiConf").value = AI.cfg("aiConf"); $("sAiHits").value = String(AI.cfg("aiMinHits")); $("sAiFps").value = String(AI.cfg("aiMaxFps")); $("sAiBackend").value = AI.cfg("aiBackend");
+  $("sAiImgsz").value = String(AI.cfg("aiImgsz")); $("sAiColor").value = AI.cfg("aiColor"); $("sAiKey").value = AI.cfg("aiKey");
+  $("sAiBeep").checked = !!AI.cfg("aiBeep"); $("sAiSnap").checked = !!AI.cfg("aiSnapshot"); $("sAiShowConf").checked = !!AI.cfg("aiShowConf");
+  AI.status();
   renderTargets();
 }
 function renderTargets() {
@@ -501,6 +545,10 @@ function saveSettings() {
   S.resolution = $("sRes").value; S.imageFormat = $("sFmt").value; S.reportImages = +$("sRepImgs").value;
   S.adrMinAge = +$("sAdrAge").value || 45; S.adrScope = $("sAdrScope").value; S.minN = +$("sMinN").value || 75; S.adrMinN = +$("sAdrMinN").value || 100;
   S.baselineCost = +$("sBase").value || 3000; S.currency = $("sCur").value || "₹";
+  const oldBackend = AI.cfg("aiBackend"), oldSz = AI.cfg("aiImgsz");
+  S.aiConf = Math.min(0.95, Math.max(0.05, +$("sAiConf").value || 0.35)); S.aiMinHits = +$("sAiHits").value; S.aiMaxFps = +$("sAiFps").value; S.aiBackend = $("sAiBackend").value;
+  S.aiImgsz = +$("sAiImgsz").value; S.aiColor = $("sAiColor").value; S.aiBeep = $("sAiBeep").checked; S.aiSnapshot = $("sAiSnap").checked; S.aiShowConf = $("sAiShowConf").checked;
+  if (oldBackend !== S.aiBackend || oldSz !== S.aiImgsz) AI.load(true);
   const type = $("sTgtType").value || "colon"; S.targets[type] = S.targets[type] || {};
   for (const q of QI[type]) { const a = document.querySelector(`[data-tmin="${q.k}"]`).value, b = document.querySelector(`[data-tasp="${q.k}"]`).value; const mn = a === "" ? null : +a, asp = b === "" ? mn : +b; S.targets[type][q.k] = [mn, asp]; }
   Settings.save(S); fillLists(); updateHeader(); $("capRes").value = S.resolution; toast("Settings saved");
@@ -508,8 +556,8 @@ function saveSettings() {
 function keyCatcher(inputId, prop) {
   const el = $(inputId);
   el.onfocus = () => { el.value = "press a key…"; };
-  el.onkeydown = e => { e.preventDefault(); S[prop] = e.key === " " ? "Space" : e.key; el.value = S[prop]; Settings.save(S); el.blur(); toast(`${prop === "captureKey" ? "Capture" : "Record"} key set to ${S[prop]}`); };
-  el.onblur = () => { el.value = S[prop]; };
+  el.onkeydown = e => { e.preventDefault(); S[prop] = e.key === " " ? "Space" : e.key; el.value = S[prop]; Settings.save(S); el.blur(); toast(`${prop === "captureKey" ? "Capture" : prop === "aiKey" ? "AI on/off" : "Record"} key set to ${S[prop]}`); AI.status(); };
+  el.onblur = () => { el.value = S[prop] || (AI.DEF[prop] || ""); };
 }
 
 /* ============================ backup / demo ============================ */
@@ -538,7 +586,7 @@ async function demo() {
   const mk = (type, i) => { const d = pick(docs); const date = addDays(today(), -Math.floor(rnd() * 540)); return { id: `DEMO-${type}-${i}`, type, site: rnd() < .25 ? sites[0] : sites[1], endoscopist: d.n, assistant: "", date, time: "10:00", uhid: "U" + (100000 + Math.floor(rnd() * 899999)), name: "Demo patient", age: 30 + Math.floor(rnd() * 50), sex: rnd() < .55 ? "M" : "F", phone: "", referrer: "", f: { asa: pick(["I", "II", "II", "III"]), sedation: pick(["conscious", "propofol", "propofol"]), consent: rnd() < .99 ? "yes" : "no", comfort: String(1 + Math.floor(rnd() * rnd() * 5)) }, timers: {}, status: "final", aes: [], fu24: { status: "ok", date }, fu30: daysSince(date) >= 30 ? { status: rnd() < .92 ? "ok" : "unreachable", date } : {}, videos: [], created: Date.now(), _d: d }; };
   const ae = (p, type, agree, cost) => p.aes.push({ id: uid("A"), type, timing: pick(["intra", "24h", "30d"]), date: p.date, asge: gradeRank(agree) >= 4 ? "severe" : gradeRank(agree) >= 2 ? "moderate" : "mild", agree, cost, econ: aigSuffix(cost, S.baselineCost), days: gradeRank(agree) >= 2 ? 1 + Math.floor(rnd() * 5) : 0, icu: gradeRank(agree) >= 4 ? 2 : 0, notes: "demo" });
   const out = [];
-  for (let i = 0; i < 260; i++) { const p = mk("colon", i), f = p.f, d = p._d; f.indication = pick(["screening", "fit_positive", "surveillance", "diagnostic", "diagnostic", "therapeutic"]); f.cade = rnd() < .3 ? "yes" : "no"; ["bbps_right", "bbps_transverse", "bbps_left"].forEach(k => f[k] = rnd() < .96 ? 2 + Math.floor(rnd() * 2) : 1); f.cecum_reached = rnd() < .95 ? "yes" : "no"; f.cecum_photo = f.cecum_reached === "yes" ? (rnd() < .94 ? "yes" : "no") : ""; const ad = rnd() < d.adr * (p.age > 50 ? 1.15 : .8) ? 1 + Math.floor(rnd() * rnd() * 3) : 0, ssl = rnd() < .07 ? 1 : 0, hp = rnd() < .2 ? 1 : 0; f.polyps_detected = ad + ssl + hp; f.polyps_removed = ad + ssl + hp; f.polyps_retrieved = f.polyps_removed ? f.polyps_removed - (rnd() < .04 ? 1 : 0) : ""; f.polyps_3_9 = f.polyps_removed ? Math.max(0, f.polyps_removed - (rnd() < .3 ? 1 : 0)) : ""; f.cold_snare_3_9 = f.polyps_3_9 ? f.polyps_3_9 - (rnd() < .15 ? 1 : 0) : ""; f.adenomas = f.polyps_removed ? ad : 0; f.ssl = f.polyps_removed ? ssl : 0; f.advanced_adenoma = ad && rnd() < .15 ? "yes" : "no"; f.histology_pending = "no"; f.withdrawal_min = Math.round((d.wt + (rnd() - .5) * 4 + (f.polyps_removed ? 5 : 0)) * 10) / 10; if (f.polyps_removed && rnd() < .012) ae(p, "Bleeding", pick(["II", "IIIa"]), 3000 * (2 + Math.floor(rnd() * 8))); if (rnd() < .002) ae(p, "Perforation", "IIIa", 3000 * 15); out.push(p); }
+  for (let i = 0; i < 260; i++) { const p = mk("colon", i), f = p.f, d = p._d; f.indication = pick(["screening", "fit_positive", "surveillance", "diagnostic", "diagnostic", "therapeutic"]); f.cade = rnd() < .45 ? "yes" : "no"; if (f.cade === "yes") p.ai = { used: true, model: "demo", backend: "", alerts: Math.floor(rnd() * 6), alertsWithdrawal: 0, activeSecs: 600 + Math.floor(rnd() * 600), events: [] }; ["bbps_right", "bbps_transverse", "bbps_left"].forEach(k => f[k] = rnd() < .96 ? 2 + Math.floor(rnd() * 2) : 1); f.cecum_reached = rnd() < .95 ? "yes" : "no"; f.cecum_photo = f.cecum_reached === "yes" ? (rnd() < .94 ? "yes" : "no") : ""; const ad = rnd() < d.adr * (p.age > 50 ? 1.15 : .8) * (f.cade === "yes" ? 1.2 : 1) ? 1 + Math.floor(rnd() * rnd() * 3) : 0, ssl = rnd() < .07 ? 1 : 0, hp = rnd() < .2 ? 1 : 0; f.polyps_detected = ad + ssl + hp; f.polyps_removed = ad + ssl + hp; f.polyps_retrieved = f.polyps_removed ? f.polyps_removed - (rnd() < .04 ? 1 : 0) : ""; f.polyps_3_9 = f.polyps_removed ? Math.max(0, f.polyps_removed - (rnd() < .3 ? 1 : 0)) : ""; f.cold_snare_3_9 = f.polyps_3_9 ? f.polyps_3_9 - (rnd() < .15 ? 1 : 0) : ""; f.adenomas = f.polyps_removed ? ad : 0; f.ssl = f.polyps_removed ? ssl : 0; f.advanced_adenoma = ad && rnd() < .15 ? "yes" : "no"; f.histology_pending = "no"; f.withdrawal_min = Math.round((d.wt + (rnd() - .5) * 4 + (f.polyps_removed ? 5 : 0)) * 10) / 10; if (f.polyps_removed && rnd() < .012) ae(p, "Bleeding", pick(["II", "IIIa"]), 3000 * (2 + Math.floor(rnd() * 8))); if (rnd() < .002) ae(p, "Perforation", "IIIa", 3000 * 15); out.push(p); }
   for (let i = 0; i < 160; i++) { const p = mk("egd", i), f = p.f; f.indication = pick(["dyspepsia", "gerd", "dysphagia", "ugib", "anaemia", "barrett_surv", "varices", "coeliac", "eoe"]); f.first_diagnostic = rnd() < .7 ? "yes" : "no"; f.inspection_min = Math.round((5 + rnd() * 6) * 10) / 10; f.completed = rnd() < .98 ? "yes" : "no"; f.landmarks_n = 5 + Math.floor(rnd() * 7); f.barrett = f.indication === "barrett_surv" || rnd() < .04 ? "yes" : "no"; if (f.barrett === "yes") { if (rnd() < .8) { f.prague_c = 2; f.prague_m = 4; } f.seattle = rnd() < .7 ? "yes" : "no"; } f.esophagitis = rnd() < .15 ? "yes" : "no"; if (f.esophagitis === "yes" && rnd() < .85) f.la_grade = pick(["A", "B", "C"]); f.ulcer_bleed = f.indication === "ugib" && rnd() < .5 ? "yes" : "no"; if (f.ulcer_bleed === "yes") f.forrest = pick(["Ia", "Ib", "IIa", "IIb", "III"]); if (f.indication === "coeliac") f.duo_biopsies = rnd() < .75 ? 4 : 2; if (f.indication === "eoe") f.eso_biopsies = rnd() < .7 ? 6 : 3; if (rnd() < .004) ae(p, "Cardiopulmonary / sedation-related", "II", 3000); out.push(p); }
   for (let i = 0; i < 90; i++) { const p = mk("ercp", i), f = p.f; f.indication = pick(["cbd_stone", "cbd_stone", "cholangitis", "mal_dist", "mal_hilar", "benign_stricture", "stent_exchange"]); f.indication_ok = rnd() < .99 ? "yes" : "no"; f.native_papilla = f.indication === "stent_exchange" ? "no" : rnd() < .8 ? "yes" : "no"; f.normal_anatomy = "yes"; f.target_duct = "bile"; f.deep_cannulation = rnd() < .93 ? "yes" : "no"; f.cannulation_min = Math.round(rnd() * 12 * 10) / 10; f.nsaid = f.native_papilla === "yes" ? (rnd() < .88 ? "yes" : "no") : ""; f.pep_high_risk = rnd() < .2 ? "yes" : "no"; if (f.pep_high_risk === "yes") f.pd_stent = rnd() < .6 ? "yes" : "no"; f.antibiotic_indicated = rnd() < .3 ? "yes" : "no"; if (f.antibiotic_indicated === "yes") f.antibiotic_given = rnd() < .95 ? "yes" : "no"; f.sphincterotomy = rnd() < .7 ? "yes" : "no"; f.stones = /stone|cholangitis/.test(f.indication) ? "yes" : "no"; if (f.stones === "yes") f.stone_clearance = rnd() < .9 ? "yes" : "no"; f.fluoro_min = Math.round(rnd() * 10 * 10) / 10; f.radiation_documented = rnd() < .9 ? "yes" : "no"; f.fu_hospital_visit = p.fu30.status === "ok" ? (rnd() < .08 ? "yes" : "no") : ""; f.fu_biliary_intervention = p.fu30.status === "ok" ? (rnd() < .06 ? "yes" : "no") : ""; if (rnd() < .05) ae(p, "Post-ERCP pancreatitis", pick(["I", "II", "II", "IVa"]), 3000 * pick([1, 3, 8, 30])); if (f.sphincterotomy === "yes" && rnd() < .015) ae(p, "Bleeding", "IIIa", 3000 * 6); if (rnd() < .02) ae(p, "Cholangitis", "II", 3000 * 4); out.push(p); }
   for (let i = 0; i < 70; i++) { const p = mk("eus", i), f = p.f; f.indication = pick(["panc_solid", "panc_solid", "panc_cyst", "cbd_stone", "staging_eso", "staging_rectal", "sel", "drain_pfc", "drain_gb"]); f.indication_ok = "yes"; if (/panc_solid|sel|panc_cyst/.test(f.indication)) { f.tissue_acq = pick(["fna", "fnb", "fnb"]); f.needle = "22G"; f.passes = 2 + Math.floor(rnd() * 3); f.sample_adequate = rnd() < .9 ? "yes" : "no"; f.path_pending = "no"; f.diagnostic = rnd() < .84 ? "yes" : "no"; f.malignant = rnd() < .6 ? "yes" : "no"; } else f.tissue_acq = "none"; if (f.indication.startsWith("staging")) { f.tnm_documented = rnd() < .9 ? "yes" : "no"; f.t_stage = "T2"; f.n_stage = "N0"; } if (/^drain/.test(f.indication)) { f.technical_success = rnd() < .94 ? "yes" : "no"; f.clinical_success = rnd() < .88 ? "yes" : "no"; f.device = "LAMS"; } f.fu_hospital_visit = p.fu30.status === "ok" ? (rnd() < .06 ? "yes" : "no") : ""; if (/^panc/.test(f.indication) && rnd() < .02) ae(p, "Post-ERCP pancreatitis", "II", 3000 * 3); out.push(p); }
@@ -559,6 +607,11 @@ function renderHelp() {
   <li><b>Report</b>: complete the structured fields (fields marked * feed the quality indicators), choose the images, then <b>Finalise</b> and <b>Print / PDF</b>.</li>
   <li><b>Follow-up</b>: 24-hour review and 30-day telephone call for every patient (AIG audit model). Record any event with an AGREE grade; enter the extra cost and the app adds the AIG economic suffix (α–ε).</li>
   <li><b>Quality</b>: indicators per endoscopist and centre against ASGE/ACG and ESGE targets, plus ADR funnel plot, cumulative (VLAD) charts, AE matrix and exports.</li></ol>
+  <h3>AI polyp detection (CADe)</h3><ul><li>Load a polyp-detection model once in <i>Settings → AI polyp detection</i> (train it with the kit in <code>ai-training/</code>). It stays on this computer.</li>
+  <li>On the Capture screen press <b>AI detection</b> or ${esc(AI.cfg("aiKey"))}. A green box appears around anything the model thinks is a polyp. A box needs to be seen in ${esc(AI.cfg("aiMinHits"))} consecutive frames before it shows, which cuts down flicker.</li>
+  <li>Each new box counts as one <b>AI alert</b> for the open procedure; alerts after "Caecum reached" count as withdrawal alerts. After 30 s of AI use in a colonoscopy the report's <i>AI / CADe used</i> field is set to Yes, and the Quality tab compares ADR with and without AI.</li>
+  <li><b>Open video file…</b> plays a recorded procedure so you can review it with the AI, test a new model, or teach.</li>
+  <li>The AI is an aid, not a diagnosis. It misses polyps and raises false alarms (bubbles, folds, stool, the scope's own tools). Keep a careful withdrawal technique. It is not a cleared medical device.</li></ul>
   <h3>AGREE classification (Nass et al., Endoscopy 2022) — summary</h3><ul>${AGREE.map(a => `<li>${esc(a[1])}</li>`).join("")}</ul>
   <p class="help">Summarised wording; check the original paper for full definitions.</p>
   <h3>AIG-AGREE economic suffix (Katrevula et al., Endosc Int Open 2024, AIG Hyderabad)</h3><p>The extra cost caused by the event is divided by the baseline (default ${esc(S.currency)}${S.baselineCost}, one day of shared room with IV fluids and drugs): α ≈1×, β 2–5×, γ 6–20×, δ 21–50×, ε >50×. Example: AGREE IIIa-β.</p>
@@ -580,7 +633,7 @@ async function init() {
     if (d.cap) await openProc(d.cap, "capture");
     else if (d.rep) await openProc(d.rep, "report");
     else if (d.prt) await printReport(d.prt);
-    else if (d.del) { if (confirm("Delete this procedure and its images?")) { for (const im of await DB.imagesFor(d.del)) await DB.del("images", im.id); await DB.del("procedures", d.del); PROCS = PROCS.filter(p => p.id !== d.del); if (CUR && CUR.id === d.del) { CUR = null; IMGS = []; } renderWorklist(); updateHeader(); } }
+    else if (d.del) { if (confirm("Delete this procedure and its images?")) { for (const im of await DB.imagesFor(d.del)) await DB.del("images", im.id); await DB.del("procedures", d.del); PROCS = PROCS.filter(p => p.id !== d.del); if (CUR && CUR.id === d.del) { CUR = null; IMGS = []; AI.procChanged(); } renderWorklist(); updateHeader(); } }
     else if (d.fu) { const [w, s, id] = d.fu.split("|"); await doFollowup(w, s, id); if ($("report").classList.contains("active") && CUR && CUR.id === id) renderRepFu(); }
     else if (d.timer) pressTimer(d.timer);
     else if (d.aedel != null && t.closest("#aeList")) { if (confirm("Delete this adverse event?")) { CUR.aes.splice(+d.aedel, 1); await saveCur(true); renderAEs(); } }
@@ -588,12 +641,15 @@ async function init() {
   });
   ["capGallery", "repGallery"].forEach(g => { $(g).addEventListener("change", galleryEvent); $(g).addEventListener("click", galleryEvent); });
   $("btnStartVideo").onclick = startVideo; $("capDevice").onchange = () => CAP.stream && startVideo(); $("capRes").onchange = () => CAP.stream && startVideo(); $("capFps").onchange = () => CAP.stream && startVideo();
-  $("btnCapture").onclick = captureImage; $("btnRecord").onclick = toggleRecord; $("btnToReport").onclick = () => showTab("report");
+  $("btnCapture").onclick = () => captureImage(); $("btnAI").onclick = () => AI.toggle();
+  $("capFile").onchange = e => { openVideoFile(e.target.files[0]); e.target.value = ""; };
+  $("sAiFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const ok = await AI.saveModelFile(f); toast(ok ? "AI model loaded and tested" : "Model could not be loaded – see message"); renderSettings(); };
+  $("sAiRemove").onclick = async () => { if (confirm("Remove the stored AI model from this computer?")) { if (AI.enabled) await AI.setEnabled(false); await AI.removeModel(); renderSettings(); } }; $("btnRecord").onclick = toggleRecord; $("btnToReport").onclick = () => showTab("report");
   document.addEventListener("keydown", e => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !/^F\d+$/.test(e.key);
     if (typing || document.querySelector("dialog[open]")) return;
     const k = e.key === " " ? "Space" : e.key;
-    if (k === S.captureKey) { e.preventDefault(); captureImage(); } else if (k === S.recordKey) { e.preventDefault(); toggleRecord(); }
+    if (k === S.captureKey) { e.preventDefault(); captureImage(); } else if (k === S.recordKey) { e.preventDefault(); toggleRecord(); } else if (k === AI.cfg("aiKey")) { e.preventDefault(); AI.toggle(); }
   });
   ["repPatient", "repCommon", "repSpecific", "repOutcome"].forEach(id => { $(id).addEventListener("input", onReportInput); $(id).addEventListener("change", onReportInput); });
   $("btnFinal").onclick = finalise; $("btnPrint").onclick = () => printReport(); $("btnRepCapture").onclick = () => showTab("capture");
@@ -602,14 +658,15 @@ async function init() {
   $("qTo").value = today(); $("qFrom").value = addMonths(today(), -12);
   $("btnExportType").onclick = exportType; $("btnExportQA").onclick = exportQA; $("btnExportAE").onclick = exportAE;
   $("sTgtType").onchange = renderTargets; $("btnSaveSettings").onclick = saveSettings;
-  keyCatcher("sCapKey", "captureKey"); keyCatcher("sRecKey", "recordKey");
+  keyCatcher("sCapKey", "captureKey"); keyCatcher("sRecKey", "recordKey"); keyCatcher("sAiKey", "aiKey");
   $("sLogo").onchange = e => { const f = e.target.files[0]; if (!f) return; const fr = new FileReader(); fr.onload = () => { S.logo = fr.result; Settings.save(S); toast("Logo saved"); }; fr.readAsDataURL(f); };
   $("sFolder").onclick = async () => { if (!window.showDirectoryPicker) { alert("Folder selection needs Chrome or Edge. Videos will go to Downloads."); return; } try { CAP.dir = await showDirectoryPicker({ mode: "readwrite" }); $("sFolderName").textContent = "Videos will be saved to: " + CAP.dir.name + " (re-select after restarting the browser)"; } catch (e) { } };
   $("btnBackup").onclick = () => backup(false); $("btnBackupImg").onclick = () => backup(true);
   $("restoreFile").onchange = e => { if (e.target.files[0]) restore(e.target.files[0]); e.target.value = ""; };
   $("btnDemo").onclick = demo;
-  $("btnWipe").onclick = async () => { if (confirm("Delete ALL procedures and images from this computer? Make a backup first.") && confirm("Really delete everything?")) { await DB.clear("procedures"); await DB.clear("images"); PROCS = []; CUR = null; IMGS = []; renderWorklist(); updateHeader(); toast("All data deleted"); } };
+  $("btnWipe").onclick = async () => { if (confirm("Delete ALL procedures and images from this computer? Make a backup first.") && confirm("Really delete everything?")) { await DB.clear("procedures"); await DB.clear("images"); PROCS = []; CUR = null; IMGS = []; AI.procChanged(); renderWorklist(); updateHeader(); toast("All data deleted"); } };
   if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", listDevices);
   listDevices(); setInterval(tickOverlay, 500); updateHeader(); renderWorklist();
+  AI.init();
 }
 init();

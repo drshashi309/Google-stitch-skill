@@ -44,10 +44,13 @@
         <label>Resolution<select id="capRes"><option value="1280x720">HD 720p</option><option value="1920x1080">Full HD 1080p</option><option value="3840x2160">4K UHD 2160p</option></select></label>
         <label>FPS<select id="capFps"><option>25</option><option>30</option><option>50</option><option>60</option></select></label>
         <button class="btn sec" id="btnStartVideo">Start video</button>
+        <label class="btn sec filebtn" title="Play a recorded procedure video, e.g. to review it with the AI">Open video file…<input type="file" id="capFile" accept="video/*"></label>
         <span class="help" id="capActual"></span>
       </div>
       <div class="videowrap" id="videoWrap">
         <video id="video" autoplay playsinline muted></video>
+        <canvas class="aicanvas" id="aiCanvas"></canvas>
+        <div class="aichip off" id="aiChip">AI off</div>
         <div class="overlay" id="overlay"></div>
         <div class="flash" id="flash"></div>
         <div class="recdot" id="recDot">● REC <span id="recTime">00:00</span></div>
@@ -63,6 +66,10 @@
           <button class="btn big" id="btnCapture" title="Capture image">📷 Capture <kbd id="kCap"></kbd></button>
           <button class="btn big rec" id="btnRecord" title="Record video">⏺ Record <kbd id="kRec"></kbd></button>
         </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn big ai" id="btnAI" title="AI polyp detection on/off">AI detection OFF</button>
+        </div>
+        <div class="help" id="aiInfo" style="margin-top:6px"></div>
         <div class="row" style="margin-top:10px">
           <label style="flex:1">Tag next image<select id="capTag"></select></label>
           <label class="chk"><input type="checkbox" id="autoAdvance" checked> auto-advance</label>
@@ -147,6 +154,7 @@
       <div id="qVlad"></div>
       <p class="help">Each case moves the line up by (1 − target) if the standard is met, or down by the target if not. A line trending downwards means below target; it gives early warning long before 100 cases.</p></div>
   </div>
+  <div class="card" id="qAICard"><h3>AI polyp detection (CADe): ADR with and without AI</h3><div id="qAI"></div></div>
   <div class="card"><h3>Adverse events — AGREE grade × AIG economic suffix</h3><div id="qAE"></div></div>
   <div class="card">
     <h3>Export</h3>
@@ -181,6 +189,25 @@
       <label>Record key<input id="sRecKey" readonly placeholder="click, then press key"></label>
       <label>Images per printed report<select id="sRepImgs"><option>4</option><option>6</option><option>8</option><option>9</option><option>12</option></select></label>
       <label>Video save folder<button class="btn sec" type="button" id="sFolder">Choose folder…</button><span class="help" id="sFolderName">Videos download to the Downloads folder unless a folder is chosen (Chrome/Edge).</span></label>
+    </div>
+  </div>
+  <div class="card">
+    <h3>AI polyp detection (CADe)</h3>
+    <p class="warn">Research and audit aid only. This is <b>not</b> a cleared medical device (CDSCO/CE/FDA). The endoscopist must judge every finding; a missing box never means "no polyp".</p>
+    <div class="formgrid">
+      <div class="wide"><span class="help">Model (.onnx file: a YOLO detection model trained on polyps; see <code>ai-training/README.md</code>)</span>
+        <div class="row" style="margin-top:4px"><label class="btn sec filebtn">Load model file…<input type="file" id="sAiFile" accept=".onnx"></label><button class="btn sec" type="button" id="sAiRemove">Remove model</button></div>
+        <div class="help" id="sAiModel" style="margin-top:4px"></div></div>
+      <label>Sensitivity: confidence threshold (0.05–0.95)<input type="number" id="sAiConf" step="0.05" min="0.05" max="0.95"><span class="help">Lower = more boxes, more false alarms.</span></label>
+      <label>Frames needed before a box shows<select id="sAiHits"><option value="1">1 (fastest, more flicker)</option><option value="2">2 (recommended)</option><option value="3">3</option><option value="4">4 (fewest false alarms)</option></select></label>
+      <label>Maximum AI frames per second<select id="sAiFps"><option>5</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option></select></label>
+      <label>Compute on<select id="sAiBackend"><option value="auto">Automatic (graphics card if available)</option><option value="webgpu">Graphics card (WebGPU)</option><option value="wasm">Processor only (WebAssembly)</option></select></label>
+      <label>Model input size (if the model does not say)<select id="sAiImgsz"><option>320</option><option>416</option><option>512</option><option>640</option><option>800</option></select></label>
+      <label>Box colour<input type="color" id="sAiColor"></label>
+      <label>AI on/off key<input id="sAiKey" readonly placeholder="click, then press key"></label>
+      <label class="chk"><input type="checkbox" id="sAiBeep"> Soft beep on each new detection</label>
+      <label class="chk"><input type="checkbox" id="sAiSnap"> Save a snapshot (tag "Polyp") on each new detection</label>
+      <label class="chk"><input type="checkbox" id="sAiShowConf"> Show confidence % on the box</label>
     </div>
   </div>
   <div class="card">
@@ -247,8 +274,10 @@
 <div class="toast noprint" id="toast"></div>
 <div id="printArea"></div>
 
+<script src="vendor/ort/ort.min.js"></script>
 <script src="js/schema.js"></script>
 <script src="js/db.js"></script>
+<script src="js/ai.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

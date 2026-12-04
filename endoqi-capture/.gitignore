@@ -1,0 +1,8 @@
+ai-training/data/
+ai-training/raw/
+ai-training/runs/
+ai-training/*.pt
+ai-training/*.onnx
+ai-training/polyp_model_report.txt
+models/*.onnx
+__pycache__/

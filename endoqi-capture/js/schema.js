@@ -180,6 +180,7 @@ const QI = {
     { k: "adr", l: "Adenoma detection rate", kind: "prop", t: [35, 35], src: "ASGE/ACG 2024", den: (p, s) => adrElig(p, s), num: p => +f(p, "adenomas") > 0 },
     { k: "apc", l: "Adenomas per colonoscopy", kind: "mean", t: [0.6, 0.6], src: "ASGE/ACG 2024", den: (p, s) => adrElig(p, s), val: p => +f(p, "adenomas") || 0 },
     { k: "ssldr", l: "SSL detection rate", kind: "prop", t: [6, 6], src: "ASGE/ACG 2024", den: (p, s) => adrElig(p, s), num: p => +f(p, "ssl") > 0 },
+    { k: "cade", l: "AI / CADe used (eligible colonoscopies)", kind: "prop", t: [null, null], src: "Track (no guideline target)", den: (p, s) => adrElig(p, s), num: p => f(p, "cade") === "yes" },
     { k: "cir", l: "Caecal intubation rate", kind: "prop", t: [95, 95], src: "ASGE/ACG 2024", den: p => ["yes", "no"].includes(f(p, "cecum_reached")), num: p => f(p, "cecum_reached") === "yes" },
     { k: "photo", l: "Caecal photo-documentation", kind: "prop", t: [95, 95], src: "Unit default", den: p => f(p, "cecum_reached") === "yes", num: p => f(p, "cecum_photo") === "yes" },
     { k: "prep", l: "Adequate bowel prep (BBPS ≥2 each segment)", kind: "prop", t: [90, 90], src: "ASGE/ACG 2024", den: p => isN(f(p, "bbps_right")) && isN(f(p, "bbps_transverse")) && isN(f(p, "bbps_left")), num: p => f(p, "bbps_right") >= 2 && f(p, "bbps_transverse") >= 2 && f(p, "bbps_left") >= 2 },
