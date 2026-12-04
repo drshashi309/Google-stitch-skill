@@ -206,8 +206,13 @@ const AI = (() => {
       st.busy = false;
     } else if (!videoReady()) { track([], now); }
     draw(performance.now());
-    if (st.enabled && CUR) { const L = procLog(), t = Date.now(); if (st.activeSince) L.activeSecs = Math.round((L.activeSecs || 0) + (t - st.activeSince) / 1000 * 10) / 10; st.activeSince = t;
-      if (CUR.type === "colon" && L.activeSecs >= 30 && CUR.f.cade !== "yes") { CUR.f.cade = "yes"; saveCur(); } }
+    if (st.enabled && CUR) {
+      const L = procLog(), t = Date.now();
+      if (st.activeSince) L.activeSecs = (L.activeSecs || 0) + Math.min(5000, t - st.activeSince) / 1000;   // unrounded; shown rounded
+      st.activeSince = t;
+      if (CUR.type === "colon" && L.activeSecs >= 30 && CUR.f.cade !== "yes") { CUR.f.cade = "yes"; saveCur(); }
+      if (t - (st.lastSave || 0) > 5000) { st.lastSave = t; saveCur(); }
+    }
     st.loopTimer = requestAnimationFrame(step);
   }
   async function setEnabled(on) {
@@ -219,6 +224,7 @@ const AI = (() => {
       if (CUR && CUR.type !== "colon") toast("Note: the AI model is trained for colonoscopy polyps.");
     } else {
       for (const t of st.tracks) if (t.confirmed) endAlert(t);
+      if (CUR && CUR.ai) saveCur();
       st.tracks = []; st.activeSince = 0; if (st.loopTimer) cancelAnimationFrame(st.loopTimer); st.loopTimer = 0; draw(0);
     }
     status();
