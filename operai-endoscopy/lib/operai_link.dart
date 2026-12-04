@@ -1,5 +1,5 @@
 // Link with OPERAI Clinic. Contract documented in INTEGRATION.md.
-//  IN : (a) command line  operai_endoscopy.exe --uhid=OP-000231 --name="..." --age=58 --sex=M --type=colon --order=ORD-1
+//  IN : (a) command line  endoqi.exe --uhid=OP-000231 --name="..." --age=58 --sex=M --type=colon --order=ORD-1
 //       (b) order files   <inbox>/*.json  (one JSON object per order)
 //  OUT: on finalise, a folder per procedure in <outbox>:  <date>_<uhid>_<id>/
 //       report.pdf, images/*.jpg, result.json (flat, all fields) and fhir.json (FHIR R4 transaction Bundle)
@@ -64,7 +64,7 @@ Procedure procedureFromOrder(ClinicOrder o, AppSettings s) => Procedure(
 /// Flat result: everything OPERAI Clinic needs for the patient timeline and quality dashboards.
 Map<String, dynamic> resultJson(Procedure p, List<String> imageFiles, String pdf) => {
       'contract': contractVersion,
-      'source': 'OPERAI Endoscopy',
+      'source': 'EndoQI',
       'procedureId': p.id,
       'orderId': p.orderId,
       'uhid': p.uhid,

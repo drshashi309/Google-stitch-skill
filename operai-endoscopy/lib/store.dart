@@ -112,7 +112,9 @@ class Store {
       if (loc.existsSync()) {
         d = jsonDecode(loc.readAsStringSync())['dataDir'];
       } else {
-        d = pth.join((await getApplicationDocumentsDirectory()).path, 'OPERAI Endoscopy');
+        // Older installs kept their data in "OPERAI Endoscopy": keep using that folder if it exists.
+        final docs = (await getApplicationDocumentsDirectory()).path, old = pth.join(docs, 'OPERAI Endoscopy');
+        d = Directory(old).existsSync() ? old : pth.join(docs, 'EndoQI');
       }
     }
     s.dir = d;

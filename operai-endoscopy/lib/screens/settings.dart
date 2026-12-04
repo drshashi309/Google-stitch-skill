@@ -255,7 +255,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       Panel(
         title: 'About',
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('OPERAI Endoscopy — capture, reporting and quality monitoring for colonoscopy, EGD, ERCP and EUS.'),
+          const Text('EndoQI — capture, reporting and quality monitoring for colonoscopy, EGD, ERCP and EUS.'),
           const SizedBox(height: sp2),
           Text('Not a certified medical device (no CDSCO, CE or FDA clearance). Use it as a documentation and audit aid alongside approved systems. '
               'Check local data-protection rules (DPDP Act 2023) before storing patient identifiers.',
@@ -270,7 +270,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 for (final f in ['Inter-OFL.txt', 'JetBrainsMono-OFL.txt', 'DejaVu-LICENSE.txt']) '== $f ==\n${await rootBundle.loadString('assets/fonts/licenses/$f')}'
               ].join('\n\n');
               if (!context.mounted) return;
-              showLicensePage(context: context, applicationName: 'OPERAI Endoscopy', applicationLegalese: 'Fonts: Inter and JetBrains Mono (SIL OFL 1.1), DejaVu Sans (Bitstream Vera licence).\n\n${txt.substring(0, txt.length.clamp(0, 600))}…');
+              showLicensePage(context: context, applicationName: 'EndoQI', applicationLegalese: 'Fonts: Inter and JetBrains Mono (SIL OFL 1.1), DejaVu Sans (Bitstream Vera licence).\n\n${txt.substring(0, txt.length.clamp(0, 600))}…');
             },
             child: const Text('Open-source licences'),
           ),

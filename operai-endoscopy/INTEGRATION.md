@@ -1,4 +1,4 @@
-# OPERAI Clinic ↔ OPERAI Endoscopy: integration contract v1.0
+# OPERAI Clinic ↔ EndoQI: integration contract v1.0
 
 The two apps link through **command-line arguments** and **shared folders**. Neither needs a network or a running server, so the link keeps working when the network is down. The same files can later be posted to a FHIR server or the OPERAI Clinic API without changing the Endoscopy app.
 
@@ -9,7 +9,7 @@ Patients are matched by **UHID**, using the identifier system `urn:operai:uhid`.
 ### a) Launch with a patient
 
 ```
-operai_endoscopy.exe --uhid=OP-000231 --name="Patient Name" --age=58 --sex=M ^
+endoqi.exe --uhid=OP-000231 --name="Patient Name" --age=58 --sex=M ^
     --type=colon --order=ORD-1042 --phone=98xxxxxxx --referrer="Dr R" ^
     --site="Centre 1" --endoscopist="Dr S"
 ```

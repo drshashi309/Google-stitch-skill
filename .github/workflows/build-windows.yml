@@ -1,4 +1,4 @@
-name: Build OPERAI Endoscopy (Windows)
+name: Build EndoQI (Windows)
 
 on:
   push:
@@ -22,5 +22,5 @@ jobs:
       - run: flutter build windows --release
       - uses: actions/upload-artifact@v4
         with:
-          name: operai-endoscopy-windows
+          name: endoqi-windows
           path: operai-endoscopy/build/windows/x64/runner/Release/

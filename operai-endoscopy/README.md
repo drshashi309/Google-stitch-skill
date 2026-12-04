@@ -1,4 +1,4 @@
-# OPERAI Endoscopy
+# EndoQI (desktop app)
 
 A native desktop app for endoscopy image capture, structured reports and quality monitoring. It is built in Flutter, in the same stack and design system as OPERAI Clinic. It needs no browser and no Electron.
 
@@ -52,7 +52,7 @@ must be on the library path).
 
 ## Data
 
-Everything is kept in one folder, by default **Documents\OPERAI Endoscopy** (this can be changed in Settings):
+Everything is kept in one folder, by default **Documents\EndoQI** (this can be changed in Settings):
 
 ```
 endoscopy.db       SQLite: procedures, images, settings index
@@ -72,7 +72,7 @@ CSV exports identify patients by **UHID only**, never by name. Back up the whole
 
 ### Windows (main target)
 
-Every push runs the GitHub Actions workflow `.github/workflows/build-windows.yml`, which builds the app on Windows. Download the **operai-endoscopy-windows** artifact from the run, unzip it, and run `operai_endoscopy.exe`.
+Every push runs the GitHub Actions workflow `.github/workflows/build-windows.yml`, which builds the app on Windows. Download the **endoqi-windows** artifact from the run, unzip it, and run `endoqi.exe`.
 
 To build it yourself, you need Flutter 3.50+ and Visual Studio 2022 with "Desktop development with C++":
 

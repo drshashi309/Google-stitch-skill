@@ -1,4 +1,4 @@
-// OPERAI Endoscopy: native desktop capture, reporting and quality monitoring for colonoscopy, EGD, ERCP and EUS.
+// EndoQI (desktop): native desktop capture, reporting and quality monitoring for colonoscopy, EGD, ERCP and EUS.
 // Part of the OPERAI family; links to OPERAI Clinic by UHID (see INTEGRATION.md).
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +32,7 @@ class EndoApp extends StatelessWidget {
   const EndoApp(this.app, {super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'OPERAI Endoscopy',
+        title: 'EndoQI',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(Tok.light),
         home: Shell(app),

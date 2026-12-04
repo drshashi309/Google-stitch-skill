@@ -62,7 +62,7 @@ Future<Uint8List> buildReportPdf(Store store, Procedure p) async {
       padding: const pw.EdgeInsets.only(top: 3),
       decoration: const pw.BoxDecoration(border: pw.Border(top: pw.BorderSide(color: line))),
       child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [
-        pw.Text('OPERAI Endoscopy · ${p.isFinal ? 'Final report' : 'DRAFT – not finalised'} · ID ${p.id}', style: const pw.TextStyle(fontSize: 7.5, color: muted)),
+        pw.Text('EndoQI · ${p.isFinal ? 'Final report' : 'DRAFT – not finalised'} · ID ${p.id}', style: const pw.TextStyle(fontSize: 7.5, color: muted)),
         pw.Text('Page ${c.pageNumber} of ${c.pagesCount}', style: const pw.TextStyle(fontSize: 7.5, color: muted)),
       ]),
     ),
