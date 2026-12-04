@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colonoscopy Quality Monitor</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#fff; --ink:#1c2430; --muted:#5b6675; --line:#dde3ea;
+    --brand:#0f5c8c; --brand2:#e8f1f8;
+    --green:#1e8a4c; --greenbg:#e5f5ec; --amber:#a76400; --amberbg:#fdf1dc;
+    --red:#b42318; --redbg:#fde8e6; --grey:#6b7280; --greybg:#eef0f3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--brand);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;font-weight:600}
+  header .unit{opacity:.85;font-size:13px}
+  nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+  nav button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:13px}
+  nav button.active{background:#fff;color:var(--brand);font-weight:600}
+  main{max-width:1280px;margin:0 auto;padding:18px}
+  section{display:none} section.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+  label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+  input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+  button.btn{font:inherit;padding:7px 14px;border-radius:6px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer}
+  button.btn.sec{background:#fff;color:var(--brand)}
+  button.btn.danger{background:#fff;color:var(--red);border-color:var(--red)}
+  button.btn:disabled{opacity:.5;cursor:default}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .tile{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;border-left:5px solid var(--grey)}
+  .tile .k{font-size:12px;color:var(--muted)}
+  .tile .v{font-size:24px;font-weight:650;margin:2px 0}
+  .tile .s{font-size:11.5px;color:var(--muted)}
+  .st-green{border-left-color:var(--green)} .st-amber{border-left-color:var(--amber)} .st-red{border-left-color:var(--red)} .st-low{border-left-color:#c3c9d1} .st-watch{border-left-color:var(--amber)}
+  .badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600}
+  .b-green{background:var(--greenbg);color:var(--green)} .b-amber{background:var(--amberbg);color:var(--amber)}
+  .b-red{background:var(--redbg);color:var(--red)} .b-watch{background:var(--amberbg);color:var(--amber)} .b-low,.b-info{background:var(--greybg);color:var(--grey)}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#f0f3f7;font-weight:600;font-size:12px;position:sticky;top:0}
+  td.num,th.num{text-align:right}
+  .c-green{background:var(--greenbg)} .c-amber{background:var(--amberbg)} .c-red{background:var(--redbg)} .c-low{color:var(--grey)} .c-watch{background:var(--amberbg)}
+  .scroll{overflow:auto;max-height:560px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+  .formgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .help{color:var(--muted);font-size:12.5px}
+  .note{background:var(--brand2);border:1px solid #c9dcec;border-radius:8px;padding:10px 12px;font-size:13px}
+  .warn{background:var(--amberbg);border:1px solid #f0d39c;border-radius:8px;padding:10px 12px;font-size:13px}
+  svg text{font:11px -apple-system,Segoe UI,Roboto,Arial,sans-serif;fill:#374151}
+  .legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:12px;color:var(--muted)}
+  .legend i{display:inline-block;width:18px;height:0;border-top:2px solid}
+  .rc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .toast{position:fixed;bottom:18px;right:18px;background:#1c2430;color:#fff;padding:10px 14px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+  .toast.show{opacity:.95}
+  @media print{
+    header,nav,.noprint{display:none!important}
+    body{background:#fff} main{padding:0;max-width:none}
+    section{display:none!important} section.printme{display:block!important}
+    .card{border:none;padding:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Colonoscopy Quality Monitor</h1>
+    <div class="unit" id="hdrUnit"></div>
+  </div>
+  <nav id="nav">
+    <button data-tab="dash" class="active">Dashboard</button>
+    <button data-tab="entry">Enter procedure</button>
+    <button data-tab="data">Data &amp; import</button>
+    <button data-tab="card">Report card</button>
+    <button data-tab="pccrc">PCCRC log</button>
+    <button data-tab="settings">Settings</button>
+    <button data-tab="help">Help</button>
+  </nav>
+</header>
+
+<main>
+<!-- DASHBOARD -->
+<section id="dash" class="active">
+  <div class="card noprint">
+    <div class="row">
+      <label>From<input type="date" id="fFrom"></label>
+      <label>To<input type="date" id="fTo"></label>
+      <label>Endoscopist<select id="fEndo"></select></label>
+      <label>AI / CADe<select id="fCade"><option value="all">All procedures</option><option value="yes">CADe used</option><option value="no">CADe not used</option></select></label>
+      <button class="btn sec" id="btnLast12">Last 12 months</button>
+      <button class="btn sec" id="btnAllTime">All time</button>
+    </div>
+  </div>
+  <div id="emptyMsg" class="card" style="display:none">
+    <h2>No procedures yet</h2>
+    <p>Enter procedures in <b>Enter procedure</b>, import a CaptureIT / Excel export in <b>Data &amp; import</b>, or load the demo data to explore.</p>
+    <button class="btn" id="btnDemo1">Load demo data</button>
+  </div>
+  <div class="card">
+    <h2 id="tilesTitle">Key performance indicators</h2>
+    <div class="tiles" id="tiles"></div>
+    <p class="help" style="margin-top:10px">Values show the 95% confidence interval and denominator. Green: aspirational target met · Amber: minimum met · Red: below minimum · Amber “monitor” (perforation, bleeding only): above target but not statistically significant — rare events need large numbers · Grey: fewer than the minimum number of cases for a reliable judgement, or no target set.</p>
+  </div>
+  <div class="card">
+    <h2>Endoscopist comparison</h2>
+    <div class="scroll" id="endoTable"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0">Funnel plot</h2>
+        <div class="row">
+          <label>Indicator<select id="funnelMetric"></select></label>
+          <label>Centre line<select id="funnelCentre"><option value="unit">Unit average</option><option value="target">Guideline minimum</option></select></label>
+        </div>
+      </div>
+      <div id="funnel"></div>
+      <div class="legend"><span><i style="border-color:#0f5c8c"></i>Centre</span><span><i style="border-color:#a76400;border-top-style:dashed"></i>95% limits</span><span><i style="border-color:#b42318;border-top-style:dashed"></i>99.8% limits</span></div>
+      <p class="help">Each dot is one endoscopist (x = number of eligible procedures). Dots outside the 99.8% limits differ from the centre line by more than chance. Funnel plots avoid ranking people on random variation.</p>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0">Trend over time</h2>
+        <label>Indicator<select id="trendMetric"></select></label>
+      </div>
+      <div id="trend"></div>
+      <div class="legend"><span><i style="border-color:#9aa4b1"></i>Monthly</span><span><i style="border-color:#0f5c8c"></i>Rolling 3-month</span><span><i style="border-color:#1e8a4c;border-top-style:dashed"></i>Minimum target</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>ADR by indication and sex</h2>
+    <div id="breakdown"></div>
+  </div>
+</section>
+
+<!-- ENTRY -->
+<section id="entry">
+  <div class="card">
+    <h2 id="entryTitle">New colonoscopy</h2>
+    <p class="help">Enter what CaptureIT HD shows for this procedure. Histology fields (adenomas, SSLs, advanced adenoma) can be completed later when pathology returns; until then tick <i>Histology pending</i> so the case is left out of ADR.</p>
+    <form id="entryForm"><div class="formgrid" id="formFields"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" type="submit" id="btnSave">Save procedure</button>
+        <button class="btn sec" type="button" id="btnClearForm">Clear form</button>
+        <span class="help" id="editingNote"></span>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- DATA -->
+<section id="data">
+  <div class="card">
+    <h2>Import from CaptureIT HD / Excel / CSV</h2>
+    <p class="help">In CaptureIT HD (or Excel), export the procedure list and save it as <b>CSV</b> (Excel: File → Save As → CSV UTF-8). Load it here, check the column matching, then import. Re-importing the same file is safe: rows with an existing procedure ID are updated, not duplicated.</p>
+    <div class="row">
+      <label>CSV file<input type="file" id="csvFile" accept=".csv,.txt,.tsv"></label>
+      <button class="btn sec" id="btnTemplate">Download blank template</button>
+    </div>
+    <div id="mapping" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <h2>Procedures (<span id="nRows">0</span>)</h2>
+    <div class="row noprint" style="margin-bottom:10px">
+      <label>Search<input id="search" placeholder="ID, patient, endoscopist…"></label>
+      <label>Show<select id="showFilter"><option value="all">All</option><option value="pending">Histology pending / missing</option></select></label>
+      <button class="btn sec" id="btnExport">Export CSV</button>
+      <button class="btn sec" id="btnBackup">Backup (JSON)</button>
+      <label class="btn sec" style="flex-direction:row;cursor:pointer;color:var(--brand)">Restore backup<input type="file" id="restoreFile" accept=".json" style="display:none"></label>
+      <button class="btn sec" id="btnDemo2">Load demo data</button>
+      <button class="btn danger" id="btnClearAll">Delete all data</button>
+    </div>
+    <div class="scroll" id="dataTable"></div>
+  </div>
+</section>
+
+<!-- REPORT CARD -->
+<section id="card">
+  <div class="card noprint">
+    <div class="row">
+      <label>Endoscopist<select id="rcEndo"></select></label>
+      <label>From<input type="date" id="rcFrom"></label>
+      <label>To<input type="date" id="rcTo"></label>
+      <button class="btn" id="btnPrint">Print / save PDF</button>
+    </div>
+  </div>
+  <div class="card" id="rcBody"></div>
+</section>
+
+<!-- PCCRC -->
+<section id="pccrc">
+  <div class="card">
+    <h2>Post-colonoscopy colorectal cancer (PCCRC) log</h2>
+    <p class="help">Record every colorectal cancer diagnosed within 3 years of a colonoscopy that did not find it (World Endoscopy Organization definition). Each case needs a root-cause review. PCCRC rate = PCCRCs ÷ (PCCRCs + cancers found at the index colonoscopy) × 100.</p>
+    <form id="pcForm" class="formgrid">
+      <label>Patient ID<input name="patient_id" required></label>
+      <label>Index colonoscopy date<input type="date" name="index_date" required></label>
+      <label>Index endoscopist<input name="endoscopist" list="endoList" required></label>
+      <label>Cancer diagnosis date<input type="date" name="dx_date" required></label>
+      <label>Cancer site<select name="site"><option>Caecum/ascending</option><option>Transverse</option><option>Descending/sigmoid</option><option>Rectum</option></select></label>
+      <label>Most likely explanation (WEO)<select name="cause">
+        <option>A: Possible missed lesion, prior exam adequate</option>
+        <option>B: Possible missed lesion, prior exam inadequate</option>
+        <option>C: Detected, not resected</option>
+        <option>D: Likely incomplete resection</option>
+        <option>E: Deviation from surveillance recommendation</option>
+        <option>F: Likely new (interval) cancer</option>
+        <option>Under review</option></select></label>
+      <label style="grid-column:1/-1">Learning points / actions<textarea name="notes" rows="2"></textarea></label>
+      <div><button class="btn" type="submit">Add PCCRC case</button></div>
+    </form>
+  </div>
+  <div class="card"><h2>Cases</h2><div id="pcTable"></div><div id="pcRate" style="margin-top:10px"></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings">
+  <div class="card">
+    <h2>Unit</h2>
+    <div class="row">
+      <label>Unit / practice name<input id="sUnit" style="min-width:280px"></label>
+      <label>Dates in imported files<select id="sDateOrder"><option value="DMY">Day/Month/Year (31/12/2026)</option><option value="MDY">Month/Day/Year (12/31/2026)</option></select></label>
+      <label>Minimum cases for a judgement<input type="number" id="sMinN" min="10" step="10" style="width:110px"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Quality standard &amp; targets</h2>
+    <div class="row" style="margin-bottom:12px">
+      <label>Apply preset<select id="sPreset"></select></label>
+      <label>ADR minimum age<input type="number" id="sMinAge" style="width:90px"></label>
+      <label>ADR denominator<select id="sScope"><option value="all">Screening + surveillance + diagnostic + FIT-positive</option><option value="screening">Screening + FIT-positive only</option></select></label>
+    </div>
+    <div class="warn" style="margin-bottom:12px">Preset values are entered from the published guidelines (ASGE/ACG 2024, ESGE 2017, BSG/JAG 2016). Where a guideline sets no figure, a sensible unit default is used and marked “unit”. Check them against the source documents and your national standards before formal use. Every value can be edited.</div>
+    <div id="targetTable"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="btnSaveSettings">Save settings</button></div>
+  </div>
+</section>
+
+<!-- HELP -->
+<section id="help">
+  <div class="card">
+    <h2>How to use this tool</h2>
+    <ol>
+      <li><b>Settings:</b> choose your standard (ASGE/ACG 2024, ESGE, BSG/JAG or custom) and enter your unit name.</li>
+      <li><b>Daily:</b> after each list, enter procedures from CaptureIT HD, or export from CaptureIT/Excel weekly and import the CSV.</li>
+      <li><b>When histology returns:</b> open <i>Data &amp; import → Histology pending</i>, click <i>Edit</i> and enter adenomas, SSLs and advanced adenoma.</li>
+      <li><b>Monthly:</b> review the dashboard. <b>Quarterly:</b> print a report card for each endoscopist and discuss it confidentially.</li>
+      <li><b>Always:</b> log every post-colonoscopy cancer in the PCCRC log and review its root cause.</li>
+      <li><b>Backup:</b> data is stored only in this browser on this computer. Use <i>Backup (JSON)</i> at least weekly and keep the file safe.</li>
+    </ol>
+    <h2>Indicator definitions</h2>
+    <div id="defs"></div>
+    <h2 style="margin-top:16px">Privacy</h2>
+    <p>Nothing leaves this computer: the page makes no network requests and keeps data in the browser's local storage. Use a hospital number or study code rather than the patient's name. Follow your hospital's data-protection policy.</p>
+  </div>
+</section>
+</main>
+<datalist id="endoList"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============================== Schema ============================== */
+const INDICATIONS = [
+  ["screening","Screening (average risk)"],["fit_positive","FIT / FOBT positive"],["surveillance","Surveillance (post-polypectomy / post-cancer / family history)"],
+  ["diagnostic","Diagnostic (symptoms)"],["therapeutic","Therapeutic / known lesion"],["emergency","Emergency / inpatient bleed"],["ibd","IBD assessment / surveillance"]
+];
+const YN = [["","—"],["yes","Yes"],["no","No"]];
+const FIELDS = [
+  {k:"id",l:"Procedure ID",t:"text",req:1,a:["procedureid","procid","studyid","reportid","reportno","accessionno","examid","id","srno","serialno"]},
+  {k:"date",l:"Date",t:"date",req:1,a:["date","proceduredate","examdate","studydate","dateofprocedure","reportdate"]},
+  {k:"endoscopist",l:"Endoscopist",t:"text",req:1,list:1,a:["endoscopist","doctor","operator","performedby","physician","consultant","referringdoctor0","endoscopistname","doctorname"]},
+  {k:"patient_id",l:"Patient ID / UHID",t:"text",a:["patientid","uhid","mrn","patientno","regno","registrationno","hospitalno","crno","ipno","opno"]},
+  {k:"age",l:"Age (years)",t:"number",a:["age","ageyears","patientage"]},
+  {k:"sex",l:"Sex",t:"select",o:[["","—"],["M","Male"],["F","Female"]],a:["sex","gender"]},
+  {k:"indication",l:"Indication",t:"select",o:[["","—"]].concat(INDICATIONS),a:["indication","indications","reason","clinicalindication","purpose"]},
+  {k:"cade",l:"AI / CADe used",t:"select",o:YN,a:["cade","ai","aiused","cadeused","computeraided"]},
+  {k:"cecum_reached",l:"Caecum / TI reached",t:"select",o:[["","—"],["yes","Yes"],["no","No"],["excluded","Excluded (obstruction, severe colitis, planned limited exam)"]],a:["cecumreached","caecumreached","cecalintubation","caecalintubation","extent","extentreached","completed","complete"]},
+  {k:"cecum_photo",l:"Caecal landmarks photographed",t:"select",o:YN,a:["cecumphoto","caecumphoto","photodocumentation","landmarkphoto","appendicealorificephoto"]},
+  {k:"bbps_right",l:"BBPS right (0–3)",t:"number",min:0,max:3,a:["bbpsright","bbpsr","rightbbps"]},
+  {k:"bbps_transverse",l:"BBPS transverse (0–3)",t:"number",min:0,max:3,a:["bbpstransverse","bbpst","transversebbps"]},
+  {k:"bbps_left",l:"BBPS left (0–3)",t:"number",min:0,max:3,a:["bbpsleft","bbpsl","leftbbps"]},
+  {k:"bbps_total",l:"BBPS total (0–9) if segments not recorded",t:"number",min:0,max:9,a:["bbpstotal","bbps","bostonscore","bowelprepscore","bbpsscore"]},
+  {k:"withdrawal_min",l:"Withdrawal time (min, or mm:ss)",t:"text",a:["withdrawalmin","withdrawaltime","withdrawal","wt","withdrawaltimemin"]},
+  {k:"polyps_detected",l:"Polyps seen (n)",t:"number",min:0,a:["polypsdetected","polypsseen","noofpolyps","polypcount","polyps","numberofpolyps"]},
+  {k:"polyps_removed",l:"Polyps removed (n)",t:"number",min:0,a:["polypsremoved","polypectomies","noofpolypectomies","resected"]},
+  {k:"polyps_retrieved",l:"Polyps retrieved for histology (n)",t:"number",min:0,a:["polypsretrieved","retrieved","sentforhistology"]},
+  {k:"histology_pending",l:"Histology pending",t:"select",o:YN,a:["histologypending","hppending","pending"]},
+  {k:"adenomas",l:"Adenomas (n, from histology)",t:"number",min:0,a:["adenomas","adenomacount","noofadenomas","numberofadenomas"]},
+  {k:"ssl",l:"Sessile serrated lesions (n)",t:"number",min:0,a:["ssl","ssls","sessileserrated","sessileserratedlesions","ssa","ssp"]},
+  {k:"advanced_adenoma",l:"Advanced adenoma (≥10 mm, villous or HGD)",t:"select",o:YN,a:["advancedadenoma","advanced","aa"]},
+  {k:"cancer",l:"Cancer found",t:"select",o:YN,a:["cancer","crc","malignancy","carcinoma","cancerdetected"]},
+  {k:"perforation",l:"Perforation (≤30 days)",t:"select",o:YN,a:["perforation","perf"]},
+  {k:"bleeding",l:"Post-polypectomy bleed needing intervention/admission",t:"select",o:YN,a:["bleeding","bleed","postpolypectomybleeding","ppb"]},
+  {k:"discomfort",l:"Patient comfort (Gloucester 1–5)",t:"number",min:1,max:5,a:["discomfort","comfort","comfortscore","gloucester","painscore"]},
+  {k:"notes",l:"Notes",t:"text",a:["notes","comments","remarks","impression"]}
+];
+const FK = Object.fromEntries(FIELDS.map(f=>[f.k,f]));
+
+/* ============================== Presets ============================== */
+/* dir: hi = higher is better, lo = lower is better. min = minimum standard, asp = aspirational. null = no target */
+const METRICS = [
+  {k:"adr",l:"Adenoma detection rate (ADR)",u:"%",dir:"hi",kind:"prop",def:"Procedures with ≥1 histologically confirmed adenoma ÷ eligible procedures (age ≥ minimum age, indication in ADR scope, histology complete)."},
+  {k:"apc",l:"Adenomas per colonoscopy (APC)",u:"",dir:"hi",kind:"mean",def:"Total adenomas ÷ ADR-eligible procedures. Detects “one-and-done” behaviour that ADR misses."},
+  {k:"ssldr",l:"Sessile serrated lesion detection rate",u:"%",dir:"hi",kind:"prop",def:"ADR-eligible procedures with ≥1 sessile serrated lesion."},
+  {k:"aadr",l:"Advanced adenoma detection rate",u:"%",dir:"hi",kind:"prop",def:"ADR-eligible procedures with ≥1 advanced adenoma (≥10 mm, villous, or high-grade dysplasia)."},
+  {k:"pdr",l:"Polyp detection rate (PDR)",u:"%",dir:"hi",kind:"prop",def:"ADR-eligible procedures with ≥1 polyp seen. Shown for information and for an ADR/PDR ratio."},
+  {k:"cir",l:"Caecal intubation rate",u:"%",dir:"hi",kind:"prop",def:"Procedures reaching the caecum/terminal ileum ÷ all procedures not marked “excluded”."},
+  {k:"photo",l:"Caecal photo-documentation",u:"%",dir:"hi",kind:"prop",def:"Procedures reaching the caecum with landmark photographs ÷ procedures reaching the caecum."},
+  {k:"prep",l:"Adequate bowel preparation",u:"%",dir:"hi",kind:"prop",def:"BBPS ≥2 in every segment (or total ≥6 when only the total is recorded) ÷ procedures with a BBPS score."},
+  {k:"wt",l:"Mean withdrawal time (normal exams)",u:" min",dir:"hi",kind:"mean",def:"Mean withdrawal time in completed, non-therapeutic procedures with no polypectomy."},
+  {k:"wtpct",l:"Normal exams meeting withdrawal target",u:"%",dir:"hi",kind:"prop",def:"Share of normal exams whose withdrawal time is at least the withdrawal-time target."},
+  {k:"retr",l:"Polyp retrieval rate",u:"%",dir:"hi",kind:"prop",def:"Polyps retrieved ÷ polyps removed."},
+  {k:"perf",l:"Perforation rate",u:" /1000",dir:"lo",kind:"per1000",def:"Perforations within 30 days per 1000 procedures."},
+  {k:"bleed",l:"Post-polypectomy bleeding",u:"%",dir:"lo",kind:"prop",def:"Bleeds needing intervention or admission ÷ procedures with polypectomy."},
+  {k:"pain",l:"Moderate/severe discomfort",u:"%",dir:"lo",kind:"prop",def:"Gloucester comfort score 4–5 ÷ procedures with a comfort score."}
+];
+const MK = Object.fromEntries(METRICS.map(m=>[m.k,m]));
+// [min, asp, source-note]
+const PRESETS = {
+  asge2024:{name:"ASGE/ACG 2024 (USA)",minAge:45,scope:"all",t:{
+    adr:[35,35,""],apc:[0.6,0.6,""],ssldr:[6,6,""],aadr:[null,null,""],pdr:[null,null,""],cir:[95,95,""],photo:[95,95,"unit"],prep:[90,90,""],
+    wt:[8,8,""],wtpct:[90,90,"unit"],retr:[95,95,"unit"],perf:[1,1,""],bleed:[1,1,""],pain:[10,10,"unit"]}},
+  esge2017:{name:"ESGE 2017 (Europe)",minAge:50,scope:"all",t:{
+    adr:[25,25,""],apc:[null,null,""],ssldr:[null,null,""],aadr:[null,null,""],pdr:[null,null,""],cir:[90,90,""],photo:[90,90,"unit"],prep:[90,90,""],
+    wt:[6,6,""],wtpct:[90,90,"unit"],retr:[90,90,""],perf:[1,1,"unit"],bleed:[1,1,"unit"],pain:[10,10,"unit"]}},
+  bsg2016:{name:"UK BSG/JAG 2016",minAge:50,scope:"all",t:{
+    adr:[15,20,""],apc:[null,null,""],ssldr:[null,null,""],aadr:[null,null,""],pdr:[null,null,""],cir:[90,95,""],photo:[90,95,"unit"],prep:[90,90,""],
+    wt:[6,6,""],wtpct:[90,90,"unit"],retr:[90,95,""],perf:[1,1,""],bleed:[1,1,""],pain:[10,10,""]}},
+  custom:{name:"Custom (edit below)",minAge:45,scope:"all",t:null}
+};
+
+/* ============================== State ============================== */
+const STORE="cqm.v1";
+let state = load();
+function defaultSettings(){
+  const p=PRESETS.asge2024; return {unit:"",dateOrder:"DMY",minN:100,preset:"asge2024",minAge:p.minAge,scope:p.scope,
+    t:JSON.parse(JSON.stringify(p.t))};
+}
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(STORE)); if(s&&s.procedures) {s.settings=Object.assign(defaultSettings(),s.settings||{}); s.pccrc=s.pccrc||[]; return s;}}catch(e){}
+  return {procedures:[],pccrc:[],settings:defaultSettings()};
+}
+function save(){ try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){alert("Could not save – browser storage may be full or disabled. Please export a backup.");} }
+
+/* ============================== Utils ============================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
+function num(v){ if(v==null||v==="")return null; if(typeof v==="number")return isFinite(v)?v:null;
+  const s=String(v).trim(); if(!s)return null; const m=s.match(/^(\d+):(\d{1,2})$/); if(m) return +m[1]+ +m[2]/60;
+  const x=parseFloat(s.replace(",",".")); return isFinite(x)?x:null; }
+function yn(v){ const s=norm(v); if(!s)return ""; if(["y","yes","true","1","done","present","positive","pos"].includes(s))return "yes";
+  if(["n","no","false","0","none","absent","negative","neg","nil"].includes(s))return "no"; return ""; }
+function normSex(v){const s=norm(v); if(s.startsWith("m"))return "M"; if(s.startsWith("f"))return "F"; return "";}
+function normInd(v){const s=norm(v); if(!s)return "";
+  for(const [k] of INDICATIONS) if(s===norm(k))return k;
+  if(/fit|fobt|occult|gfobt/.test(s))return "fit_positive";
+  if(/surveil|followup|postpolyp|familyhist/.test(s))return "surveillance";
+  if(/screen/.test(s))return "screening";
+  if(/emerg|acute|inpatient/.test(s))return "emergency";
+  if(/ibd|colitis|crohn/.test(s))return "ibd";
+  if(/therap|emr|esd|dilat|stent|knownlesion|tattoo|polypectomy/.test(s))return "therapeutic";
+  return "diagnostic"; }
+function normCecum(v){const s=norm(v); if(!s)return ""; if(/exclu|obstruct|planned/.test(s))return "excluded";
+  if(/cec|caec|ileum|^ti$|terminal|complete|yes|^y$|true/.test(s) && !/incomplete|not/.test(s))return "yes"; return "no";}
+function parseDate(v,order){ if(!v)return ""; const s=String(v).trim();
+  let m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/); if(m) return fmtD(+m[1],+m[2],+m[3]);
+  m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
+  if(m){let a=+m[1],b=+m[2],y=+m[3]; if(y<100)y+=2000; let d,mo;
+    if(a>12){d=a;mo=b}else if(b>12){mo=a;d=b}else if(order==="MDY"){mo=a;d=b}else{d=a;mo=b}
+    return fmtD(y,mo,d);}
+  m=s.match(/^(\d{1,2})[ -]([A-Za-z]{3})[A-Za-z]*[ -,]*(\d{2,4})/);
+  if(m){const mo="janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[2].toLowerCase())/3+1; let y=+m[3]; if(y<100)y+=2000; if(mo>0) return fmtD(y,mo,+m[1]);}
+  const d=new Date(s); return isNaN(d)?"":d.toISOString().slice(0,10); }
+function fmtD(y,m,d){ if(m<1||m>12||d<1||d>31)return ""; return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
+function today(){return new Date().toISOString().slice(0,10);}
+function addMonths(iso,n){const d=new Date(iso+"T00:00:00Z"); d.setUTCMonth(d.getUTCMonth()+n); return d.toISOString().slice(0,10);}
+function wilson(x,n){ if(!n)return [null,null]; const z=1.96,p=x/n,d=1+z*z/n,c=p+z*z/(2*n),h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)); return [(c-h)/d,(c+h)/d]; }
+function cleanRecord(r){ // normalise any record (entry or import)
+  const o={};
+  for(const f of FIELDS){ let v=r[f.k]; if(v==null)v="";
+    switch(f.k){
+      case "date": o.date=parseDate(v,state.settings.dateOrder); break;
+      case "sex": o.sex=normSex(v); break;
+      case "indication": o.indication=normInd(v); break;
+      case "cecum_reached": o.cecum_reached=normCecum(v); break;
+      case "withdrawal_min": {const x=num(v); o.withdrawal_min=x==null?"":Math.round(x*100)/100; break;}
+      case "notes": case "id": case "endoscopist": case "patient_id": o[f.k]=String(v).trim(); break;
+      default:
+        if(f.t==="select") o[f.k]=yn(v);
+        else if(f.t==="number"){const x=num(v); o[f.k]=x==null?"":x;}
+        else o[f.k]=String(v).trim();
+    }
+  }
+  return o;
+}
+
+/* ============================== Indicator engine ============================== */
+const ADR_SCOPE={all:["screening","fit_positive","surveillance","diagnostic"],screening:["screening","fit_positive"]};
+const isNum=v=>v!==""&&v!=null&&isFinite(v);
+function adrEligible(r,s){
+  if(!isNum(r.age)||r.age<s.minAge)return false;
+  if(!ADR_SCOPE[s.scope].includes(r.indication))return false;
+  if(r.histology_pending==="yes")return false;
+  if(!isNum(r.adenomas) && isNum(r.polyps_removed) && r.polyps_removed>0) return false; // histology missing
+  return true;
+}
+function prepAdequate(r){
+  if(isNum(r.bbps_right)&&isNum(r.bbps_transverse)&&isNum(r.bbps_left)) return (r.bbps_right>=2&&r.bbps_transverse>=2&&r.bbps_left>=2);
+  if(isNum(r.bbps_total)) return r.bbps_total>=6;
+  return null;
+}
+function isNormalExam(r){
+  return r.cecum_reached==="yes" && !["therapeutic","emergency"].includes(r.indication) && (!isNum(r.polyps_removed)||r.polyps_removed===0) && isNum(r.withdrawal_min);
+}
+function compute(rows,s){
+  const res={n:rows.length};
+  const adrRows=rows.filter(r=>adrEligible(r,s));
+  const prop=(x,n)=>({x,n,v:n?x/n:null,ci:wilson(x,n)});
+  const mean=arr=>{const n=arr.length; if(!n)return {x:0,n:0,v:null,ci:[null,null]}; const m=arr.reduce((a,b)=>a+b,0)/n;
+    const sd=n>1?Math.sqrt(arr.reduce((a,b)=>a+(b-m)*(b-m),0)/(n-1)):0; const h=1.96*sd/Math.sqrt(n); return {x:arr.reduce((a,b)=>a+b,0),n,v:m,ci:[Math.max(0,m-h),m+h]};};
+  res.adr=prop(adrRows.filter(r=>(+r.adenomas||0)>0).length,adrRows.length);
+  res.apc=mean(adrRows.map(r=>+r.adenomas||0));
+  res.ssldr=prop(adrRows.filter(r=>(+r.ssl||0)>0).length,adrRows.length);
+  const aaRows=adrRows.filter(r=>r.advanced_adenoma!=="");
+  res.aadr=prop(aaRows.filter(r=>r.advanced_adenoma==="yes").length,aaRows.length);
+  const pdrRows=adrRows.filter(r=>isNum(r.polyps_detected)||isNum(r.polyps_removed));
+  res.pdr=prop(pdrRows.filter(r=>(isNum(r.polyps_detected)?r.polyps_detected:r.polyps_removed)>0).length,pdrRows.length);
+  const cirRows=rows.filter(r=>r.cecum_reached==="yes"||r.cecum_reached==="no");
+  res.cir=prop(cirRows.filter(r=>r.cecum_reached==="yes").length,cirRows.length);
+  const phRows=rows.filter(r=>r.cecum_reached==="yes"&&r.cecum_photo!=="");
+  res.photo=prop(phRows.filter(r=>r.cecum_photo==="yes").length,phRows.length);
+  const pr=rows.map(prepAdequate).filter(v=>v!==null);
+  res.prep=prop(pr.filter(Boolean).length,pr.length);
+  const wts=rows.filter(isNormalExam).map(r=>+r.withdrawal_min);
+  res.wt=mean(wts);
+  const wtTarget=(s.t.wt&&s.t.wt[0])||6;
+  res.wtpct=prop(wts.filter(w=>w>=wtTarget).length,wts.length);
+  const rr=rows.filter(r=>isNum(r.polyps_removed)&&r.polyps_removed>0&&isNum(r.polyps_retrieved));
+  const rem=rr.reduce((a,r)=>a+(+r.polyps_removed),0), ret=rr.reduce((a,r)=>a+Math.min(+r.polyps_retrieved,+r.polyps_removed),0);
+  res.retr=prop(ret,rem);
+  const pf=rows.filter(r=>r.perforation!==""); const p=prop(pf.filter(r=>r.perforation==="yes").length,pf.length);
+  res.perf={x:p.x,n:p.n,v:p.n?p.v*1000:null,ci:p.ci.map(c=>c==null?null:c*1000)};
+  const bl=rows.filter(r=>isNum(r.polyps_removed)&&r.polyps_removed>0&&r.bleeding!=="");
+  res.bleed=prop(bl.filter(r=>r.bleeding==="yes").length,bl.length);
+  const pn=rows.filter(r=>isNum(r.discomfort));
+  res.pain=prop(pn.filter(r=>r.discomfort>=4).length,pn.length);
+  return res;
+}
+function display(m,v){ if(v==null)return "–"; if(m.kind==="mean") return (m.k==="apc"?v.toFixed(2):v.toFixed(1))+m.u;
+  if(m.kind==="per1000") return v.toFixed(1)+m.u; return (v*100).toFixed(1)+"%"; }
+function asTargetScale(m,v){ return m.kind==="prop"? v*100 : v; } // targets entered as % for props
+function status(m,r,s,useMinN=true){
+  const t=s.t[m.k]; if(!r||r.v==null) return "low";
+  if(useMinN && r.n < s.minN && m.k!=="perf") return "low";
+  if(!t||t[0]==null) return "info";
+  const v=asTargetScale(m,r.v), mn=t[0], asp=t[1]==null?t[0]:t[1];
+  if(m.dir==="hi"){ if(v>=asp)return "green"; if(v>=mn)return "amber"; return "red"; }
+  if(v<=asp)return "green"; if(v<=mn)return "amber";
+  if((m.k==="perf"||m.k==="bleed") && r.ci[0]!=null && asTargetScale(m,r.ci[0])<=mn) return "watch"; // rare events: only red if significantly above
+  return "red";
+}
+const STLABEL={watch:"Above target – not significant, monitor",green:"Target met",amber:"Minimum met",red:"Below standard",low:"Too few cases",info:"No target"};
+function targetText(m,s){const t=s.t[m.k]; if(!t||t[0]==null)return "no target"; const f=x=>m.kind==="prop"?x+"%":x+m.u;
+  const sym=m.dir==="hi"?"≥":"≤"; return (t[1]!=null&&t[1]!==t[0])? `${sym}${f(t[0])} (aspire ${sym}${f(t[1])})` : `${sym}${f(t[0])}`;}
+
+/* ============================== Filtering ============================== */
+function filtered(opts={}){
+  const from=opts.from??$("fFrom").value, to=opts.to??$("fTo").value, endo=opts.endo??$("fEndo").value, cade=opts.cade??$("fCade").value;
+  return state.procedures.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)&&(endo==="__all"||!endo||r.endoscopist===endo)&&(cade==="all"||!cade||r.cade===cade));
+}
+function endoscopists(){ return [...new Set(state.procedures.map(r=>r.endoscopist).filter(Boolean))].sort(); }
+
+/* ============================== Render: dashboard ============================== */
+function renderDash(){
+  const s=state.settings, rows=filtered(), has=state.procedures.length>0;
+  $("emptyMsg").style.display=has?"none":"block";
+  const endo=$("fEndo").value;
+  $("tilesTitle").textContent=`Key performance indicators — ${endo==="__all"?"whole unit":endo} · ${rows.length} procedures`;
+  const R=compute(rows,s);
+  $("tiles").innerHTML=METRICS.map(m=>{const r=R[m.k],st=status(m,r,s);
+    const ci=r.v!=null&&r.ci[0]!=null?`95% CI ${display(m,r.ci[0])}–${display(m,r.ci[1])}`:"";
+    return `<div class="tile st-${st}"><div class="k">${esc(m.l)}</div><div class="v">${display(m,r.v)}</div>
+      <div class="s">${ci}${ci?" · ":""}n=${r.n}</div><div class="s">Target ${esc(targetText(m,s))} · <span class="badge b-${st}">${STLABEL[st]}</span></div></div>`;}).join("")
+    + (R.adr.v!=null&&R.pdr.v? `<div class="tile"><div class="k">ADR ÷ PDR ratio</div><div class="v">${(R.adr.v/R.pdr.v).toFixed(2)}</div><div class="s">Typical 0.5–0.7. Very low = many non-adenomatous polyps removed or histology gaps.</div></div>`:"");
+  // endoscopist table (ignores endoscopist filter)
+  const allRows=filtered({endo:"__all"}), names=[...new Set(allRows.map(r=>r.endoscopist))].sort();
+  const cols=METRICS;
+  let h=`<table><thead><tr><th>Endoscopist</th><th class="num">Procedures</th>${cols.map(m=>`<th class="num" title="${esc(m.def)}">${esc(m.l.replace(/\s*\(.*\)/,""))}<br><span style="font-weight:400;color:#6b7280">${esc(targetText(m,s))}</span></th>`).join("")}</tr></thead><tbody>`;
+  const line=(name,rs,bold)=>{const r=compute(rs,s); return `<tr${bold?' style="font-weight:600;background:#f7f9fb"':""}><td>${esc(name)}</td><td class="num">${rs.length}</td>${cols.map(m=>{const st=status(m,r[m.k],s);return `<td class="num c-${st}" title="n=${r[m.k].n} · ${STLABEL[st]}">${display(m,r[m.k].v)}<br><span style="font-size:11px;color:#6b7280">n=${r[m.k].n}</span></td>`;}).join("")}</tr>`;};
+  for(const nm of names) h+=line(nm,allRows.filter(r=>r.endoscopist===nm));
+  h+=line("Whole unit",allRows,true);
+  $("endoTable").innerHTML=names.length?h+"</tbody></table>":"<p class='help'>No data in this period.</p>";
+  renderFunnel(allRows); renderTrend(); renderBreakdown(rows);
+}
+function svgEl(w,h,inner){return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img">${inner}</svg>`;}
+function renderFunnel(allRows){
+  const s=state.settings, mk=$("funnelMetric").value, m=MK[mk];
+  const names=[...new Set(allRows.map(r=>r.endoscopist))].sort();
+  const pts=names.map(nm=>({nm,r:compute(allRows.filter(r=>r.endoscopist===nm),s)[mk]})).filter(p=>p.r.n>0);
+  if(!pts.length){$("funnel").innerHTML="<p class='help'>No data.</p>";return;}
+  const unit=compute(allRows,s)[mk];
+  let p0=unit.v; const t=s.t[mk];
+  if($("funnelCentre").value==="target"&&t&&t[0]!=null) p0=t[0]/100;
+  if(p0==null){$("funnel").innerHTML="<p class='help'>No data.</p>";return;}
+  const W=560,H=330,L=48,Rm=14,T=14,B=40, maxN=Math.max(...pts.map(p=>p.r.n),50)*1.1;
+  const lim=(n,z)=>{const se=Math.sqrt(Math.max(p0*(1-p0),1e-6)/n);return [p0-z*se,p0+z*se];};
+  const vals=pts.map(p=>p.r.v).concat([p0]);
+  let ymin=Math.max(0,Math.min(...vals,lim(maxN/6,3.09)[0])-0.05), ymax=Math.min(1,Math.max(...vals,lim(maxN/6,3.09)[1])+0.05);
+  const X=n=>L+(n/maxN)*(W-L-Rm), Y=v=>T+(1-(v-ymin)/(ymax-ymin))*(H-T-B);
+  let g="";
+  for(let i=0;i<=5;i++){const v=ymin+(ymax-ymin)*i/5; g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${(v*100).toFixed(0)}%</text>`;}
+  for(let i=0;i<=5;i++){const n=maxN*i/5; g+=`<text x="${X(n)}" y="${H-B+16}" text-anchor="middle">${Math.round(n)}</text>`;}
+  g+=`<text x="${(L+W)/2}" y="${H-6}" text-anchor="middle">Eligible procedures (n)</text>`;
+  const path=(z,side)=>{let d="";for(let k=1;k<=80;k++){const n=Math.max(5,maxN*k/80);let v=lim(n,z)[side];v=Math.min(ymax,Math.max(ymin,v));d+=(d?"L":"M")+X(n).toFixed(1)+","+Y(v).toFixed(1);}return d;};
+  g+=`<path d="${path(1.96,0)}" fill="none" stroke="#a76400" stroke-dasharray="5,4"/><path d="${path(1.96,1)}" fill="none" stroke="#a76400" stroke-dasharray="5,4"/>`;
+  g+=`<path d="${path(3.09,0)}" fill="none" stroke="#b42318" stroke-dasharray="3,4"/><path d="${path(3.09,1)}" fill="none" stroke="#b42318" stroke-dasharray="3,4"/>`;
+  g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(p0)}" y2="${Y(p0)}" stroke="#0f5c8c" stroke-width="2"/>`;
+  for(const p of pts){const [lo,hi]=lim(p.r.n,3.09),[lo2,hi2]=lim(p.r.n,1.96); const out=p.r.v<lo||p.r.v>hi, warn=p.r.v<lo2||p.r.v>hi2;
+    const col=out?(m.dir==="hi"?(p.r.v<lo?"#b42318":"#1e8a4c"):(p.r.v>hi?"#b42318":"#1e8a4c")):warn?"#a76400":"#0f5c8c";
+    g+=`<circle cx="${X(p.r.n)}" cy="${Y(p.r.v)}" r="6" fill="${col}" fill-opacity=".85"><title>${esc(p.nm)}: ${display(m,p.r.v)} (n=${p.r.n})</title></circle><text x="${X(p.r.n)+9}" y="${Y(p.r.v)+4}">${esc(p.nm)}</text>`;}
+  $("funnel").innerHTML=svgEl(W,H,g);
+}
+function renderTrend(){
+  const s=state.settings, mk=$("trendMetric").value, m=MK[mk];
+  const rows=filtered({from:"",to:""}); if(!rows.length){$("trend").innerHTML="<p class='help'>No data.</p>";return;}
+  const to=$("fTo").value||rows.map(r=>r.date).sort().pop(), months=[];
+  let start=($("fFrom").value||addMonths(to,-11)).slice(0,7);
+  for(let d=start+"-01"; d.slice(0,7)<=to.slice(0,7) && months.length<36; d=addMonths(d,1)) months.push(d.slice(0,7));
+  const byM=mo=>rows.filter(r=>r.date.slice(0,7)===mo);
+  const series=months.map((mo,i)=>{const r1=compute(byM(mo),s)[mk]; const roll=compute(months.slice(Math.max(0,i-2),i+1).flatMap(byM),s)[mk]; return {mo,v:r1.v,n:r1.n,rv:roll.v,rn:roll.n};});
+  const vals=series.flatMap(p=>[p.v,p.rv]).filter(v=>v!=null).map(v=>asTargetScale(m,v));
+  const t=s.t[mk]; if(t&&t[0]!=null) vals.push(t[0]);
+  if(!vals.length){$("trend").innerHTML="<p class='help'>No data.</p>";return;}
+  const W=560,H=330,L=48,Rm=14,T=14,B=48; let ymin=Math.min(...vals),ymax=Math.max(...vals); const pad=(ymax-ymin||1)*0.15; ymin=Math.max(0,ymin-pad); ymax+=pad;
+  const X=i=>L+(months.length<2?0.5:i/(months.length-1))*(W-L-Rm), Y=v=>T+(1-(v-ymin)/(ymax-ymin))*(H-T-B);
+  let g=""; for(let i=0;i<=5;i++){const v=ymin+(ymax-ymin)*i/5; g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eef0f3"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(m.kind==="prop"?0:1)}</text>`;}
+  series.forEach((p,i)=>{ if(months.length<=13||i%2===0) g+=`<text x="${X(i)}" y="${H-B+16}" text-anchor="middle">${p.mo.slice(5)}/${p.mo.slice(2,4)}</text>`;});
+  if(t&&t[0]!=null) g+=`<line x1="${L}" x2="${W-Rm}" y1="${Y(t[0])}" y2="${Y(t[0])}" stroke="#1e8a4c" stroke-dasharray="6,4"/>`;
+  const line=(key,col,w)=>{let d="";series.forEach((p,i)=>{if(p[key]!=null){d+=(d?"L":"M")+X(i).toFixed(1)+","+Y(asTargetScale(m,p[key])).toFixed(1);}});return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}"/>`;};
+  g+=line("v","#9aa4b1",1.5)+line("rv","#0f5c8c",2.5);
+  series.forEach((p,i)=>{if(p.v!=null)g+=`<circle cx="${X(i)}" cy="${Y(asTargetScale(m,p.v))}" r="3" fill="#9aa4b1"><title>${p.mo}: ${display(m,p.v)} (n=${p.n}); 3-month ${display(m,p.rv)} (n=${p.rn})</title></circle>`;});
+  g+=`<text x="${(L+W)/2}" y="${H-8}" text-anchor="middle">${esc(m.l)} — ${$("fEndo").value==="__all"?"whole unit":esc($("fEndo").value)}</text>`;
+  $("trend").innerHTML=svgEl(W,H,g);
+}
+function renderBreakdown(rows){
+  const s=state.settings; const groups=[];
+  for(const [k,l] of INDICATIONS){const rs=rows.filter(r=>r.indication===k); const r=compute(rs,s).adr; if(r.n) groups.push([l,r]);}
+  for(const [k,l] of [["M","Male"],["F","Female"]]){const r=compute(rows.filter(r=>r.sex===k),s).adr; if(r.n) groups.push([l,r]);}
+  for(const [k,l] of [["yes","With CADe"],["no","Without CADe"]]){const r=compute(rows.filter(r=>r.cade===k),s).adr; if(r.n) groups.push([l,r]);}
+  $("breakdown").innerHTML=groups.length?`<table><thead><tr><th>Group</th><th class="num">ADR</th><th class="num">95% CI</th><th class="num">n</th></tr></thead><tbody>${groups.map(([l,r])=>`<tr><td>${esc(l)}</td><td class="num">${display(MK.adr,r.v)}</td><td class="num">${display(MK.adr,r.ci[0])}–${display(MK.adr,r.ci[1])}</td><td class="num">${r.n}</td></tr>`).join("")}</tbody></table><p class="help">ADR is normally higher in men, older patients and FIT-positive patients. Compare like with like. Report ADR with and without CADe separately (watch for loss of skill without AI).</p>`:"<p class='help'>No ADR-eligible procedures in this period.</p>";
+}
+
+/* ============================== Entry form ============================== */
+let editingId=null;
+function buildForm(){
+  $("formFields").innerHTML=FIELDS.map(f=>{
+    let inp;
+    if(f.t==="select") inp=`<select name="${f.k}">${f.o.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join("")}</select>`;
+    else inp=`<input name="${f.k}" type="${f.t==="number"?"number":f.t==="date"?"date":"text"}" ${f.min!=null?`min="${f.min}"`:""} ${f.max!=null?`max="${f.max}"`:""} ${f.t==="number"?'step="any"':""} ${f.list?'list="endoList"':""} ${f.req?"required":""}>`;
+    return `<label style="${f.k==="notes"?"grid-column:1/-1":""}">${esc(f.l)}${f.req?" *":""}${inp}</label>`;}).join("");
+  clearForm();
+}
+function clearForm(){ const fm=$("entryForm"); fm.reset(); editingId=null; fm.date.value=today(); $("entryTitle").textContent="New colonoscopy"; $("editingNote").textContent=""; $("btnSave").textContent="Save procedure";
+  const last=state.procedures[state.procedures.length-1]; if(last){fm.endoscopist.value=last.endoscopist;}
+  fm.id.value=nextId(); }
+function nextId(){ const d=today().replace(/-/g,""); let i=1; const ids=new Set(state.procedures.map(r=>r.id)); while(ids.has(`C${d}-${String(i).padStart(3,"0")}`))i++; return `C${d}-${String(i).padStart(3,"0")}`; }
+function editRecord(id){ const r=state.procedures.find(x=>x.id===id); if(!r)return; const fm=$("entryForm");
+  for(const f of FIELDS){ fm[f.k].value=r[f.k]??""; } editingId=id; $("entryTitle").textContent="Edit procedure "+id; $("editingNote").textContent="Editing an existing record."; $("btnSave").textContent="Update procedure"; showTab("entry"); }
+function onSave(e){ e.preventDefault(); const fm=$("entryForm"); const raw={}; for(const f of FIELDS) raw[f.k]=fm[f.k].value;
+  const r=cleanRecord(raw); if(!r.id||!r.date||!r.endoscopist){alert("Procedure ID, date and endoscopist are required.");return;}
+  if(isNum(r.polyps_removed)&&r.polyps_removed>0&&!isNum(r.adenomas)&&r.histology_pending!=="yes"){ if(!confirm("Polyps were removed but no adenoma count is entered. Mark histology as pending?")) return; r.histology_pending="yes"; }
+  const idx=state.procedures.findIndex(x=>x.id===(editingId||r.id));
+  if(idx>=0 && !editingId && !confirm(`Procedure ID ${r.id} already exists. Overwrite it?`)) return;
+  if(idx>=0) state.procedures[idx]=r; else state.procedures.push(r);
+  state.procedures.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0); save(); toast(editingId?"Procedure updated":"Procedure saved"); clearForm(); refreshAll(); }
+
+/* ============================== Data table ============================== */
+function renderData(){
+  const q=$("search").value.toLowerCase(), f=$("showFilter").value;
+  let rows=state.procedures.slice().reverse();
+  if(q) rows=rows.filter(r=>[r.id,r.patient_id,r.endoscopist,r.notes].join(" ").toLowerCase().includes(q));
+  if(f==="pending") rows=rows.filter(r=>r.histology_pending==="yes"||(isNum(r.polyps_removed)&&r.polyps_removed>0&&!isNum(r.adenomas)));
+  $("nRows").textContent=state.procedures.length;
+  const show=rows.slice(0,500);
+  const cols=["date","id","endoscopist","patient_id","age","sex","indication","cecum_reached","withdrawal_min","polyps_removed","adenomas","ssl","histology_pending"];
+  $("dataTable").innerHTML=`<table><thead><tr>${cols.map(c=>`<th>${esc(FK[c].l)}</th>`).join("")}<th></th></tr></thead><tbody>${show.map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c])}</td>`).join("")}<td style="white-space:nowrap"><button class="btn sec" data-edit="${esc(r.id)}">Edit</button> <button class="btn danger" data-del="${esc(r.id)}">✕</button></td></tr>`).join("")}</tbody></table>${rows.length>500?`<p class="help">Showing 500 of ${rows.length}. Use search to narrow.</p>`:""}`;
+}
+
+/* ============================== CSV ============================== */
+function parseCSV(text){
+  text=text.replace(/^﻿/,"");
+  const first=text.split(/\r?\n/)[0]; const delim=[",",";","\t"].map(d=>[d,first.split(d).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[]; let row=[],cell="",q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=c; }
+    else if(c==='"') q=true; else if(c===delim){row.push(cell);cell="";} else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n")i++; row.push(cell); rows.push(row); row=[];cell=""; } else cell+=c; }
+  if(cell!==""||row.length){row.push(cell);rows.push(row);}
+  return rows.filter(r=>r.some(c=>c.trim()!==""));
+}
+function toCSV(rows,cols){ const q=v=>{v=v==null?"":String(v); return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}; return [cols.join(",")].concat(rows.map(r=>cols.map(c=>q(r[c])).join(","))).join("\r\n"); }
+function download(name,text,type){ const b=new Blob([text],{type:type||"text/csv"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
+let pending=null;
+function onCSV(file){
+  const rd=new FileReader(); rd.onload=()=>{ const rows=parseCSV(rd.result); if(rows.length<2){alert("No data rows found.");return;}
+    const hdr=rows[0].map(h=>h.trim()); pending={hdr,body:rows.slice(1)};
+    const guess={}; const hn=hdr.map(norm);
+    for(const f of FIELDS){ let i=hn.indexOf(norm(f.k)); if(i<0) i=hn.findIndex(h=>f.a.includes(h)); if(i<0) i=hn.findIndex(h=>f.a.some(a=>a.length>3&&h.includes(a))); guess[f.k]=i; }
+    // avoid same column twice
+    const used=new Set(); for(const f of FIELDS){ if(guess[f.k]>=0){ if(used.has(guess[f.k])) guess[f.k]=-1; else used.add(guess[f.k]); } }
+    $("mapping").innerHTML=`<div class="note">Found <b>${pending.body.length}</b> rows and ${hdr.length} columns. Check which column holds each item (leave “— not in file —” if absent). Mapping is remembered for next time.</div>
+      <div class="formgrid" style="margin-top:10px">${FIELDS.map(f=>{const saved=(state.settings.mapping||{})[f.k]; const sel=saved&&hdr.includes(saved)?hdr.indexOf(saved):guess[f.k];
+        return `<label>${esc(f.l)}${f.req?" *":""}<select data-map="${f.k}"><option value="-1">— not in file —</option>${hdr.map((h,i)=>`<option value="${i}" ${i===sel?"selected":""}>${esc(h)}</option>`).join("")}</select></label>`;}).join("")}</div>
+      <div class="row" style="margin-top:12px"><label>Example of first row<input readonly value="${esc(pending.body[0].join(" | ").slice(0,200))}" style="min-width:420px"></label>
+      <button class="btn" id="btnDoImport">Import ${pending.body.length} rows</button><button class="btn sec" id="btnCancelImport">Cancel</button></div>`;
+    $("btnDoImport").onclick=doImport; $("btnCancelImport").onclick=()=>{$("mapping").innerHTML="";pending=null;$("csvFile").value="";};
+  }; rd.readAsText(file);
+}
+function doImport(){
+  const map={}; document.querySelectorAll("[data-map]").forEach(s=>map[s.dataset.map]=+s.value);
+  if(map.date<0||map.endoscopist<0){alert("Please map at least Date and Endoscopist.");return;}
+  state.settings.mapping=Object.fromEntries(Object.entries(map).filter(([k,i])=>i>=0).map(([k,i])=>[k,pending.hdr[i]]));
+  let added=0,updated=0,skipped=0; const byId=new Map(state.procedures.map((r,i)=>[r.id,i]));
+  pending.body.forEach((cells,ix)=>{ const raw={}; for(const f of FIELDS) raw[f.k]=map[f.k]>=0?(cells[map[f.k]]??""):"";
+    const r=cleanRecord(raw); if(!r.date||!r.endoscopist){skipped++;return;}
+    if(!r.id) r.id=`IMP-${r.date.replace(/-/g,"")}-${norm(r.patient_id||"")}-${ix}`;
+    if(isNum(r.polyps_removed)&&r.polyps_removed>0&&!isNum(r.adenomas)&&r.histology_pending==="") r.histology_pending="yes";
+    if(byId.has(r.id)){ const old=state.procedures[byId.get(r.id)]; for(const k in r) if(r[k]!==""&&r[k]!=null) old[k]=r[k]; updated++; }
+    else { byId.set(r.id,state.procedures.length); state.procedures.push(r); added++; } });
+  state.procedures.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0); save();
+  $("mapping").innerHTML=`<div class="note">Imported: <b>${added}</b> new, <b>${updated}</b> updated, <b>${skipped}</b> skipped (missing date or endoscopist).</div>`; pending=null; $("csvFile").value=""; refreshAll();
+}
+
+/* ============================== Report card ============================== */
+function renderCard(){
+  const s=state.settings, e=$("rcEndo").value, from=$("rcFrom").value, to=$("rcTo").value;
+  if(!e){$("rcBody").innerHTML="<p class='help'>No endoscopists yet.</p>";return;}
+  const mine=filtered({endo:e,from,to,cade:"all"}), unit=filtered({endo:"__all",from,to,cade:"all"});
+  const R=compute(mine,s), U=compute(unit,s);
+  const reds=METRICS.filter(m=>status(m,R[m.k],s)==="red");
+  $("rcBody").innerHTML=`<div class="rc-head"><div><h2 style="font-size:18px;margin:0">Colonoscopy quality report card</h2>
+    <div>${esc(s.unit||"")}</div><div><b>${esc(e)}</b> · ${esc(from||"start")} to ${esc(to||"today")} · ${mine.length} procedures</div></div>
+    <div class="help">Standard: ${esc(PRESETS[s.preset]?.name||"Custom")}<br>Generated ${today()}<br>CONFIDENTIAL – for professional development</div></div>
+    <table style="margin-top:12px"><thead><tr><th>Indicator</th><th class="num">You</th><th class="num">95% CI</th><th class="num">n</th><th class="num">Unit</th><th>Target</th><th>Status</th></tr></thead><tbody>
+    ${METRICS.map(m=>{const r=R[m.k],st=status(m,r,s);return `<tr><td>${esc(m.l)}</td><td class="num"><b>${display(m,r.v)}</b></td><td class="num">${r.v!=null&&r.ci[0]!=null?display(m,r.ci[0])+"–"+display(m,r.ci[1]):""}</td><td class="num">${r.n}</td><td class="num">${display(m,U[m.k].v)}</td><td>${esc(targetText(m,s))}</td><td><span class="badge b-${st}">${STLABEL[st]}</span></td></tr>`;}).join("")}
+    </tbody></table>
+    <h3 style="font-size:14px;margin-top:16px">Summary</h3>
+    <p>${reds.length?`Below standard: <b>${reds.map(m=>esc(m.l)).join(", ")}</b>. Agree an improvement plan (see programme protocol, section 9) and re-audit after 100 further procedures or 3 months.`:"All indicators with enough cases meet the minimum standard."}
+    ${R.adr.n<s.minN?` ADR is based on only ${R.adr.n} eligible procedures (minimum ${s.minN}); interpret with caution.`:""}</p>
+    <h3 style="font-size:14px">Discussion and agreed actions</h3><div style="border:1px solid #dde3ea;border-radius:6px;min-height:90px;padding:8px" contenteditable="true"></div>
+    <p class="help" style="margin-top:20px">Endoscopist signature: ____________________ &nbsp;&nbsp; Quality lead signature: ____________________ &nbsp;&nbsp; Date: __________</p>`;
+}
+
+/* ============================== PCCRC ============================== */
+function renderPccrc(){
+  const L=state.pccrc;
+  $("pcTable").innerHTML=L.length?`<table><thead><tr><th>Patient</th><th>Index date</th><th>Endoscopist</th><th>Dx date</th><th class="num">Months</th><th>Site</th><th>Cause</th><th>Notes</th><th></th></tr></thead><tbody>${L.map((c,i)=>{const mo=Math.round((new Date(c.dx_date)-new Date(c.index_date))/2629746000);
+    return `<tr><td>${esc(c.patient_id)}</td><td>${esc(c.index_date)}</td><td>${esc(c.endoscopist)}</td><td>${esc(c.dx_date)}</td><td class="num">${mo}</td><td>${esc(c.site)}</td><td>${esc(c.cause)}</td><td>${esc(c.notes)}</td><td><button class="btn danger" data-pcdel="${i}">✕</button></td></tr>`;}).join("")}</tbody></table>`:"<p class='help'>No cases logged.</p>";
+  const detected=state.procedures.filter(r=>r.cancer==="yes").length, pc=L.length;
+  $("pcRate").innerHTML=detected+pc?`<div class="note">3-year PCCRC rate (unit, all time): <b>${(pc/(pc+detected)*100).toFixed(1)}%</b> = ${pc} PCCRC ÷ (${pc} + ${detected} cancers detected at colonoscopy). Published rates are often in the range of about 2–9%. Interpret with caution until 3 years of follow-up have accumulated.</div>`:"";
+}
+
+/* ============================== Settings ============================== */
+function renderSettings(){
+  const s=state.settings; $("sUnit").value=s.unit; $("sDateOrder").value=s.dateOrder; $("sMinN").value=s.minN; $("sMinAge").value=s.minAge; $("sScope").value=s.scope;
+  $("sPreset").innerHTML=Object.entries(PRESETS).map(([k,p])=>`<option value="${k}" ${k===s.preset?"selected":""}>${esc(p.name)}</option>`).join("");
+  $("targetTable").innerHTML=`<table><thead><tr><th>Indicator</th><th>Direction</th><th>Minimum standard</th><th>Aspirational</th><th>Note</th></tr></thead><tbody>${METRICS.map(m=>{const t=s.t[m.k]||[null,null,""];
+    return `<tr><td>${esc(m.l)}<div class="help">${esc(m.def)}</div></td><td>${m.dir==="hi"?"Higher is better":"Lower is better"}</td>
+    <td><input type="number" step="any" data-tmin="${m.k}" value="${t[0]??""}" style="width:90px"> ${m.kind==="prop"?"%":esc(m.u)}</td>
+    <td><input type="number" step="any" data-tasp="${m.k}" value="${t[1]??""}" style="width:90px"> ${m.kind==="prop"?"%":esc(m.u)}</td><td class="help">${t[2]==="unit"?"unit default":""}</td></tr>`;}).join("")}</tbody></table>`;
+}
+function applyPreset(k){ const p=PRESETS[k]; state.settings.preset=k; if(p.t){ state.settings.t=JSON.parse(JSON.stringify(p.t)); state.settings.minAge=p.minAge; state.settings.scope=p.scope; } renderSettings(); }
+function saveSettings(){ const s=state.settings; s.unit=$("sUnit").value.trim(); s.dateOrder=$("sDateOrder").value; s.minN=Math.max(1,+$("sMinN").value||100); s.minAge=+$("sMinAge").value||45; s.scope=$("sScope").value;
+  for(const m of METRICS){ const a=$("targetTable").querySelector(`[data-tmin="${m.k}"]`).value, b=$("targetTable").querySelector(`[data-tasp="${m.k}"]`).value; const old=s.t[m.k]||[null,null,""];
+    const nm=a===""?null:+a, na=b===""?nm:+b; if(nm!==old[0]||na!==old[1]) s.preset="custom"; s.t[m.k]=[nm,na,(nm===old[0]&&na===old[1])?old[2]:""]; }
+  save(); toast("Settings saved"); refreshAll(); }
+
+/* ============================== Demo data ============================== */
+function demo(){
+  if(state.procedures.length && !confirm("Add demo data to the existing records? (You can delete all data later.)")) return;
+  let seed=42; const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296; return seed/4294967296;};
+  const pick=a=>a[Math.floor(rnd()*a.length)];
+  const docs=[{n:"Dr A (you)",adr:.36,wt:9,cir:.97},{n:"Dr B",adr:.30,wt:7.5,cir:.95},{n:"Dr C",adr:.21,wt:6,cir:.91},{n:"Trainee D",adr:.26,wt:8,cir:.86}];
+  const end=today(); const out=[];
+  for(let i=0;i<720;i++){ const d=pick(docs); let date=addMonths(end,-Math.floor(rnd()*12)).slice(0,8)+String(1+Math.floor(rnd()*27)).padStart(2,"0"); if(date>end)date=end;
+    const age=35+Math.floor(rnd()*45), sex=rnd()<.55?"M":"F", ind=pick(["screening","screening","fit_positive","surveillance","surveillance","diagnostic","diagnostic","diagnostic","therapeutic","ibd"]);
+    const cade=rnd()<.4?"yes":"no"; const ex=rnd()<.02; const reached=ex?"excluded":(rnd()<d.cir?"yes":"no");
+    let pAdr=d.adr*(sex==="M"?1.15:0.85)*(age>=60?1.2:0.9)*(ind==="fit_positive"?1.5:1)*(cade==="yes"?1.2:1);
+    const hasAd=rnd()<Math.min(.85,pAdr), ad=hasAd?1+Math.floor(rnd()*rnd()*4):0, ssl=rnd()<d.adr*0.22?1:0, hp=rnd()<.25?1:0;
+    const polyps=ad+ssl+hp, removed=polyps, retrieved=removed?removed-(rnd()<.05?1:0):0;
+    const bb=()=>rnd()<.975?2+Math.floor(rnd()*2):Math.floor(rnd()*2);
+    const pendingHist= removed>0 && date>new Date(Date.now()-14*864e5).toISOString().slice(0,10) && rnd()<.7;
+    out.push({id:`DEMO-${String(i+1).padStart(4,"0")}`,date,endoscopist:d.n,patient_id:"P"+(100000+Math.floor(rnd()*900000)),age,sex,indication:ind,cade,
+      cecum_reached:reached,cecum_photo:reached==="yes"?(rnd()<.93?"yes":"no"):"",bbps_right:bb(),bbps_transverse:bb(),bbps_left:bb(),bbps_total:"",
+      withdrawal_min:Math.round(Math.max(3,d.wt+(rnd()-.5)*5+(removed?6:0))*10)/10,polyps_detected:polyps,polyps_removed:removed,polyps_retrieved:retrieved,
+      histology_pending:pendingHist?"yes":"no",adenomas:pendingHist?"":ad,ssl:pendingHist?"":ssl,advanced_adenoma:pendingHist?"":(ad&&rnd()<.15?"yes":"no"),cancer:rnd()<.006?"yes":"no",
+      perforation:rnd()<.0006?"yes":"no",bleeding:removed&&rnd()<.008?"yes":"no",discomfort:1+Math.floor(rnd()*rnd()*5),notes:"demo"});
+  }
+  state.procedures=state.procedures.concat(out.map(cleanRecord)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  if(!state.settings.unit) state.settings.unit="Demo Endoscopy Unit"; save(); setLast12(); refreshAll(); toast("Demo data loaded (720 procedures)");
+}
+
+/* ============================== Wiring ============================== */
+function showTab(t){ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t)); document.querySelectorAll("main section").forEach(s=>{s.classList.toggle("active",s.id===t);s.classList.toggle("printme",s.id===t);}); if(t==="card")renderCard(); }
+function fillEndoSelects(){ const names=endoscopists(); const cur=$("fEndo").value||"__all", rc=$("rcEndo").value;
+  $("fEndo").innerHTML=`<option value="__all">Whole unit</option>`+names.map(n=>`<option ${n===cur?"selected":""}>${esc(n)}</option>`).join("");
+  $("rcEndo").innerHTML=names.map(n=>`<option ${n===rc?"selected":""}>${esc(n)}</option>`).join("");
+  $("endoList").innerHTML=names.map(n=>`<option value="${esc(n)}">`).join(""); }
+function setLast12(){ const last=state.procedures.length?state.procedures[state.procedures.length-1].date:today(); const to=last>today()?last:today(); $("fTo").value=to; $("fFrom").value=addMonths(to,-12); $("rcTo").value=to; $("rcFrom").value=addMonths(to,-12); }
+function refreshAll(){ $("hdrUnit").textContent=(state.settings.unit||"Set your unit name in Settings")+" · Standard: "+(PRESETS[state.settings.preset]?.name||"Custom"); fillEndoSelects(); renderDash(); renderData(); renderPccrc(); renderSettings(); if($("card").classList.contains("active"))renderCard(); }
+function init(){
+  $("nav").onclick=e=>{const b=e.target.closest("button");if(b)showTab(b.dataset.tab);};
+  const opts=METRICS.filter(m=>m.kind==="prop").map(m=>`<option value="${m.k}">${esc(m.l)}</option>`).join("");
+  $("funnelMetric").innerHTML=opts; $("trendMetric").innerHTML=METRICS.map(m=>`<option value="${m.k}">${esc(m.l)}</option>`).join("");
+  ["fFrom","fTo","fEndo","fCade","funnelMetric","funnelCentre","trendMetric"].forEach(id=>$(id).onchange=renderDash);
+  ["rcEndo","rcFrom","rcTo"].forEach(id=>$(id).onchange=renderCard);
+  $("btnLast12").onclick=()=>{setLast12();renderDash();}; $("btnAllTime").onclick=()=>{$("fFrom").value="";$("fTo").value="";renderDash();};
+  $("btnDemo1").onclick=demo; $("btnDemo2").onclick=demo;
+  buildForm(); $("entryForm").onsubmit=onSave; $("btnClearForm").onclick=clearForm;
+  $("search").oninput=renderData; $("showFilter").onchange=renderData;
+  $("dataTable").onclick=e=>{const ed=e.target.dataset.edit, del=e.target.dataset.del; if(ed)editRecord(ed); if(del&&confirm("Delete procedure "+del+"?")){state.procedures=state.procedures.filter(r=>r.id!==del);save();refreshAll();}};
+  $("csvFile").onchange=e=>{if(e.target.files[0])onCSV(e.target.files[0]);};
+  $("btnTemplate").onclick=()=>download("colonoscopy_template.csv",toCSV([],FIELDS.map(f=>f.k)));
+  $("btnExport").onclick=()=>download(`colonoscopy_data_${today()}.csv`,toCSV(state.procedures,FIELDS.map(f=>f.k)));
+  $("btnBackup").onclick=()=>download(`colonoscopy_backup_${today()}.json`,JSON.stringify(state,null,1),"application/json");
+  $("restoreFile").onchange=e=>{const f=e.target.files[0]; if(!f)return; const rd=new FileReader(); rd.onload=()=>{try{const s=JSON.parse(rd.result); if(!Array.isArray(s.procedures))throw 0; if(!confirm(`Replace current data with backup (${s.procedures.length} procedures)?`))return; s.settings=Object.assign(defaultSettings(),s.settings||{}); s.pccrc=s.pccrc||[]; state=s; save(); setLast12(); refreshAll(); toast("Backup restored");}catch(err){alert("Not a valid backup file.");}}; rd.readAsText(f); e.target.value="";};
+  $("btnClearAll").onclick=()=>{ if(confirm("Delete ALL procedures and PCCRC cases from this browser? Make a backup first.")&&confirm("Are you sure? This cannot be undone.")){state.procedures=[];state.pccrc=[];save();refreshAll();}};
+  $("btnPrint").onclick=()=>{showTab("card");window.print();};
+  $("pcForm").onsubmit=e=>{e.preventDefault(); const fd=Object.fromEntries(new FormData(e.target)); state.pccrc.push(fd); save(); e.target.reset(); renderPccrc(); toast("PCCRC case added");};
+  $("pcTable").onclick=e=>{const i=e.target.dataset.pcdel; if(i!=null&&confirm("Delete this case?")){state.pccrc.splice(+i,1);save();renderPccrc();}};
+  $("sPreset").onchange=e=>applyPreset(e.target.value); $("btnSaveSettings").onclick=saveSettings;
+  $("defs").innerHTML=`<table><tbody>${METRICS.map(m=>`<tr><td><b>${esc(m.l)}</b></td><td>${esc(m.def)}</td></tr>`).join("")}</tbody></table>`;
+  setLast12(); refreshAll();
+}
+init();
+</script>
+</body>
+</html>

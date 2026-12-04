@@ -1,0 +1,721 @@
+id,date,endoscopist,patient_id,age,sex,indication,cade,cecum_reached,cecum_photo,bbps_right,bbps_transverse,bbps_left,bbps_total,withdrawal_min,polyps_detected,polyps_removed,polyps_retrieved,histology_pending,adenomas,ssl,advanced_adenoma,cancer,perforation,bleeding,discomfort,notes
+DEMO-0006,2026-01-01,Dr C,P716893,46,M,diagnostic,no,yes,yes,2,3,3,,5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0320,2026-01-01,Trainee D,P879335,79,M,surveillance,no,yes,yes,3,3,3,,16.4,4,4,4,no,4,0,no,no,no,no,4,demo
+DEMO-0473,2026-01-01,Trainee D,P250205,75,M,diagnostic,yes,yes,yes,3,3,2,,16,2,2,2,no,1,1,no,no,no,no,3,demo
+DEMO-0684,2026-01-01,Dr B,P868486,36,F,therapeutic,no,yes,yes,2,2,3,,11.1,2,2,2,no,2,0,no,no,no,no,2,demo
+DEMO-0112,2026-01-02,Dr A (you),P910851,58,F,screening,no,yes,yes,3,2,3,,13.5,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0426,2026-01-02,Dr B,P181254,56,F,screening,no,yes,yes,2,2,3,,15.4,2,2,2,no,2,0,no,no,no,no,2,demo
+DEMO-0178,2026-01-04,Dr A (you),P356768,79,F,surveillance,no,yes,yes,3,2,2,,15,2,2,2,no,1,1,no,no,no,no,2,demo
+DEMO-0638,2026-01-04,Dr B,P100814,39,F,diagnostic,yes,yes,yes,2,3,2,,6.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0282,2026-01-05,Trainee D,P499666,60,M,therapeutic,yes,yes,no,3,2,2,,7.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0308,2026-01-05,Dr C,P309650,48,M,screening,yes,yes,yes,3,2,3,,13.5,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0378,2026-01-05,Trainee D,P823647,74,M,surveillance,yes,yes,no,2,3,3,,6.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0265,2026-01-06,Dr B,P853545,79,F,ibd,no,yes,yes,0,2,2,,12.1,1,1,1,no,0,0,no,no,no,no,3,demo
+DEMO-0343,2026-01-06,Trainee D,P729838,51,F,diagnostic,no,yes,yes,2,2,3,,5.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0404,2026-01-06,Trainee D,P363199,68,M,diagnostic,no,yes,yes,3,2,3,,15.8,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0423,2026-01-07,Dr A (you),P144966,69,F,ibd,no,yes,yes,3,3,2,,11.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0573,2026-01-07,Dr C,P630553,72,M,diagnostic,no,yes,yes,3,3,3,,11.4,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0653,2026-01-07,Dr A (you),P736412,61,F,screening,yes,yes,yes,2,3,3,,8.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0333,2026-01-08,Dr C,P133410,64,M,diagnostic,yes,yes,yes,3,3,3,,13.3,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0126,2026-01-09,Dr C,P572687,46,F,therapeutic,yes,yes,yes,2,3,3,,9.7,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0156,2026-01-09,Trainee D,P214790,70,M,screening,no,yes,yes,2,2,3,,13.9,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0290,2026-01-09,Trainee D,P831327,70,F,diagnostic,yes,yes,yes,2,3,2,,12.7,2,2,2,no,2,0,no,no,no,no,3,demo
+DEMO-0164,2026-01-10,Dr B,P575376,72,F,surveillance,no,no,,3,2,3,,8.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0558,2026-01-10,Dr B,P956467,41,F,surveillance,no,yes,yes,2,3,2,,9.6,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0616,2026-01-10,Dr B,P656247,60,F,screening,yes,yes,yes,2,3,3,,7.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0029,2026-01-11,Dr A (you),P442665,40,M,therapeutic,no,yes,yes,2,3,3,,15.5,4,4,4,no,4,0,no,no,no,no,3,demo
+DEMO-0316,2026-01-11,Trainee D,P793269,66,M,surveillance,no,yes,yes,3,2,2,,5.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0656,2026-01-11,Dr A (you),P314987,76,F,screening,no,yes,yes,3,3,3,,7.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0288,2026-01-12,Trainee D,P277972,58,F,therapeutic,yes,yes,yes,3,2,3,,16.5,1,1,1,no,1,0,yes,no,no,no,1,demo
+DEMO-0496,2026-01-12,Trainee D,P752850,49,F,screening,yes,excluded,,2,3,2,,8.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0203,2026-01-13,Dr A (you),P960921,38,F,screening,no,yes,yes,3,3,2,,15.1,2,2,2,no,0,1,no,no,no,no,3,demo
+DEMO-0354,2026-01-13,Dr B,P787335,57,M,therapeutic,no,yes,yes,2,2,3,,6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0559,2026-01-13,Dr B,P648451,71,F,screening,no,yes,yes,3,2,2,,14.3,1,1,1,no,0,0,no,no,no,no,3,demo
+DEMO-0027,2026-01-15,Dr B,P930090,79,F,screening,no,yes,yes,2,2,2,,6.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0063,2026-01-17,Dr A (you),P301491,77,M,screening,yes,yes,yes,3,2,3,,8.5,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0332,2026-01-17,Dr A (you),P335805,74,M,surveillance,no,yes,yes,0,2,3,,12.8,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0415,2026-01-17,Dr C,P448945,53,F,screening,no,yes,yes,2,2,3,,9.7,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0679,2026-01-17,Dr B,P378953,36,F,fit_positive,yes,yes,yes,3,2,2,,15.5,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0713,2026-01-17,Dr C,P538194,48,M,screening,yes,yes,yes,2,3,2,,12.8,1,1,1,no,0,1,no,no,no,no,1,demo
+DEMO-0026,2026-01-19,Dr C,P260725,47,F,screening,yes,no,,2,2,2,,7.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0687,2026-01-19,Trainee D,P585166,63,M,screening,no,no,,3,3,2,,5.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0702,2026-01-19,Dr C,P784777,79,F,screening,yes,yes,yes,3,3,3,,11.8,1,1,1,no,0,0,no,no,no,no,3,demo
+DEMO-0143,2026-01-20,Trainee D,P491549,51,M,ibd,no,no,,3,2,3,,13.6,3,3,3,no,3,0,no,no,no,no,1,demo
+DEMO-0614,2026-01-21,Dr B,P262232,36,F,diagnostic,no,yes,yes,3,2,2,,16,1,1,1,no,1,0,yes,no,no,no,2,demo
+DEMO-0554,2026-01-22,Dr C,P168211,77,F,ibd,yes,yes,yes,2,2,3,,10.4,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0299,2026-01-23,Trainee D,P258781,61,F,surveillance,no,yes,yes,2,2,2,,8.5,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0098,2026-01-25,Dr B,P599638,40,M,screening,yes,yes,yes,3,2,2,,14.9,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0368,2026-01-25,Dr B,P144933,75,M,screening,no,yes,yes,3,3,2,,12,2,2,2,no,2,0,no,no,no,no,3,demo
+DEMO-0565,2026-01-25,Dr A (you),P490128,50,M,diagnostic,no,yes,yes,3,3,2,,15.2,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0078,2026-01-27,Dr C,P433149,70,F,ibd,no,yes,yes,3,2,0,,7.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0438,2026-01-27,Dr C,P785211,72,M,diagnostic,no,yes,yes,2,2,3,,12.7,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0440,2026-01-27,Dr C,P530448,57,M,screening,no,yes,yes,3,3,2,,6.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0658,2026-02-01,Dr A (you),P177537,49,F,diagnostic,no,yes,yes,2,3,2,,17.1,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0046,2026-02-03,Dr A (you),P705185,35,F,diagnostic,no,yes,yes,2,2,3,,15.4,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0096,2026-02-03,Dr A (you),P614804,73,F,diagnostic,no,no,,2,3,3,,17.2,1,1,1,no,0,0,no,no,no,no,4,demo
+DEMO-0272,2026-02-03,Dr C,P537384,35,F,diagnostic,yes,yes,yes,3,2,2,,7.9,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0520,2026-02-03,Trainee D,P775592,54,M,surveillance,no,no,,3,3,2,,12.3,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0615,2026-02-03,Dr B,P547361,66,M,ibd,yes,yes,yes,2,3,2,,8,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0337,2026-02-04,Dr B,P833825,43,M,screening,no,yes,yes,2,3,2,,13.2,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0054,2026-02-05,Dr B,P705696,50,M,surveillance,no,yes,yes,2,2,3,,12.5,3,3,3,no,3,0,yes,no,no,no,2,demo
+DEMO-0106,2026-02-05,Dr B,P521392,46,M,screening,yes,yes,yes,3,1,3,,7,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0159,2026-02-05,Dr B,P343720,72,M,diagnostic,no,yes,yes,3,2,3,,12.2,3,3,3,no,3,0,no,no,no,no,1,demo
+DEMO-0556,2026-02-05,Dr B,P995493,44,M,screening,yes,yes,yes,2,3,2,,13.9,2,2,2,no,1,0,yes,no,no,no,1,demo
+DEMO-0005,2026-02-06,Trainee D,P329344,49,M,fit_positive,no,excluded,,3,3,2,,7.6,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0166,2026-02-07,Trainee D,P117596,64,M,screening,no,yes,yes,2,2,2,,9,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0233,2026-02-07,Trainee D,P653560,73,M,ibd,no,yes,yes,2,3,3,,15,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0221,2026-02-08,Dr C,P614884,49,F,diagnostic,yes,yes,yes,3,3,3,,6.9,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0034,2026-02-10,Dr C,P593109,52,M,diagnostic,no,yes,yes,3,2,2,,10,1,1,1,no,0,0,no,no,no,no,5,demo
+DEMO-0470,2026-02-11,Dr A (you),P706650,46,M,surveillance,no,yes,yes,3,2,3,,8.3,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0576,2026-02-11,Trainee D,P339074,37,F,diagnostic,yes,yes,yes,3,2,2,,7.9,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0049,2026-02-12,Trainee D,P673176,54,M,ibd,no,yes,yes,3,3,3,,9.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0097,2026-02-12,Dr A (you),P540396,37,F,ibd,no,yes,yes,3,2,3,,7.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0481,2026-02-12,Dr C,P501934,48,M,diagnostic,no,yes,yes,2,2,2,,14,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0355,2026-02-13,Trainee D,P367794,50,F,screening,no,yes,yes,2,3,3,,13.2,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0580,2026-02-13,Dr B,P994156,77,M,surveillance,no,yes,yes,3,2,2,,13.1,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0087,2026-02-14,Dr C,P419254,69,F,surveillance,no,yes,no,2,2,3,,4.8,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0022,2026-02-15,Dr B,P159209,62,F,ibd,no,yes,yes,2,3,3,,7.3,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0052,2026-02-16,Dr B,P939606,77,F,diagnostic,no,yes,yes,3,2,2,,12.7,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0200,2026-02-16,Trainee D,P647978,43,M,ibd,yes,yes,yes,3,2,3,,6,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0393,2026-02-16,Dr C,P738421,59,M,surveillance,no,yes,yes,2,2,3,,5.6,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0595,2026-02-16,Dr A (you),P520825,72,M,diagnostic,no,yes,yes,2,2,3,,7.5,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0249,2026-02-17,Dr C,P612564,60,M,therapeutic,no,yes,yes,3,3,3,,13.3,1,1,1,no,1,0,no,no,no,no,3,demo
+DEMO-0640,2026-02-17,Dr B,P909594,54,M,surveillance,no,yes,yes,3,2,2,,8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0673,2026-02-17,Dr A (you),P278097,70,M,therapeutic,yes,yes,yes,3,3,2,,8.9,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0014,2026-02-18,Dr C,P133034,69,M,diagnostic,yes,yes,yes,2,3,3,,13.9,1,1,0,no,0,0,no,no,no,no,1,demo
+DEMO-0563,2026-02-18,Dr C,P317159,43,M,surveillance,no,yes,yes,3,3,2,,12.7,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0051,2026-02-19,Dr A (you),P425928,39,M,therapeutic,no,yes,yes,3,2,3,,16.5,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0061,2026-02-19,Dr C,P693960,72,M,fit_positive,yes,yes,yes,3,3,2,,7.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0069,2026-02-19,Trainee D,P474153,63,M,therapeutic,no,yes,yes,2,2,2,,7.3,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0170,2026-02-19,Trainee D,P211185,45,M,fit_positive,no,yes,yes,3,2,3,,14.9,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0532,2026-02-19,Trainee D,P942880,58,F,diagnostic,yes,yes,yes,2,2,3,,12.4,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0637,2026-02-19,Dr A (you),P980966,66,F,screening,no,yes,yes,2,2,3,,13.1,1,1,0,no,1,0,yes,no,no,no,2,demo
+DEMO-0717,2026-02-19,Dr A (you),P436573,58,M,screening,no,yes,yes,3,3,3,,6.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0145,2026-02-20,Dr B,P285641,62,F,screening,yes,yes,yes,3,2,3,,10,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0291,2026-02-20,Dr B,P270576,57,M,therapeutic,no,yes,yes,2,0,3,,15.4,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0523,2026-02-20,Dr A (you),P246282,70,F,diagnostic,no,yes,yes,3,3,2,,16.1,1,1,1,no,0,1,no,no,no,no,2,demo
+DEMO-0643,2026-02-20,Dr B,P455478,62,F,diagnostic,no,yes,yes,2,2,2,,5.4,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0360,2026-02-21,Dr C,P797549,43,M,therapeutic,yes,yes,yes,2,2,2,,10.6,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0509,2026-02-21,Trainee D,P578270,51,F,therapeutic,no,yes,yes,3,2,2,,10.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0646,2026-02-21,Dr A (you),P628846,78,M,ibd,no,yes,yes,3,3,2,,13.6,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0017,2026-02-22,Dr B,P453966,48,F,surveillance,yes,yes,yes,2,2,2,,10,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0315,2026-02-22,Dr A (you),P922755,60,F,fit_positive,no,yes,yes,2,2,2,,17,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0366,2026-02-22,Trainee D,P202192,51,F,fit_positive,yes,no,,2,2,2,,14.3,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0468,2026-02-22,Dr C,P192010,72,F,screening,no,yes,yes,2,2,3,,14,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0600,2026-02-23,Trainee D,P765994,46,F,screening,no,yes,yes,3,3,2,,12.2,2,2,2,no,0,1,no,no,no,no,3,demo
+DEMO-0130,2026-02-24,Dr A (you),P686102,48,F,surveillance,no,yes,yes,3,2,3,,15.9,1,1,1,no,0,1,no,no,no,no,1,demo
+DEMO-0382,2026-02-24,Dr C,P411862,64,F,surveillance,no,yes,yes,2,2,3,,7.5,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0574,2026-02-24,Dr C,P863532,76,F,diagnostic,no,yes,yes,3,3,3,,12,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0674,2026-02-24,Dr B,P238461,58,M,fit_positive,yes,yes,yes,3,3,3,,11.6,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0307,2026-02-25,Dr C,P258758,50,M,surveillance,yes,yes,yes,1,2,2,,12.7,1,1,1,no,1,0,no,no,no,no,3,demo
+DEMO-0500,2026-02-25,Dr C,P848738,40,M,diagnostic,yes,yes,yes,2,2,2,,6.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0138,2026-02-26,Dr A (you),P716283,46,F,screening,no,yes,yes,3,3,3,,16.2,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0197,2026-02-26,Dr C,P742107,39,M,diagnostic,no,yes,yes,3,3,3,,5.5,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0311,2026-02-26,Dr A (you),P784690,43,F,diagnostic,yes,yes,yes,3,2,2,,7.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0635,2026-02-26,Dr C,P176457,44,M,screening,yes,yes,yes,2,3,2,,13.1,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0174,2026-02-27,Dr A (you),P136419,65,F,ibd,yes,yes,yes,2,2,2,,13.5,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0238,2026-02-27,Dr B,P271482,62,M,surveillance,yes,yes,yes,3,3,2,,13.4,2,2,2,no,1,1,no,no,no,no,1,demo
+DEMO-0435,2026-02-27,Dr A (you),P355744,59,F,diagnostic,no,yes,yes,3,2,2,,7.4,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0538,2026-02-27,Dr A (you),P590924,51,F,diagnostic,yes,yes,no,3,2,3,,10.2,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0607,2026-02-27,Dr A (you),P107678,63,F,surveillance,no,yes,yes,3,3,3,,16.1,1,1,0,no,1,0,no,no,no,no,1,demo
+DEMO-0654,2026-02-27,Trainee D,P243601,37,M,diagnostic,no,excluded,,3,2,3,,12.1,2,2,2,no,1,0,no,no,no,no,3,demo
+DEMO-0334,2026-03-01,Dr C,P777525,46,M,ibd,yes,yes,yes,2,2,2,,7.9,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0648,2026-03-02,Dr A (you),P157957,59,F,therapeutic,yes,yes,yes,3,3,3,,7.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0067,2026-03-03,Trainee D,P393590,56,F,therapeutic,no,yes,yes,2,2,2,,12.2,1,1,1,no,1,0,yes,no,no,no,1,demo
+DEMO-0422,2026-03-03,Trainee D,P483758,41,F,therapeutic,no,yes,yes,3,3,2,,12.4,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0515,2026-03-03,Trainee D,P282327,68,M,screening,no,no,,2,2,3,,6.8,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0247,2026-03-04,Dr C,P784370,79,M,diagnostic,no,yes,yes,3,3,3,,3.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0363,2026-03-04,Trainee D,P522211,56,F,surveillance,no,yes,yes,3,2,3,,7.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0367,2026-03-04,Trainee D,P900685,72,M,surveillance,yes,yes,yes,2,2,2,,12.7,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0424,2026-03-04,Dr B,P320123,77,F,fit_positive,no,yes,yes,3,2,3,,14.5,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0445,2026-03-04,Dr C,P438779,75,M,screening,no,yes,yes,3,2,3,,10.9,1,1,1,no,1,0,no,no,no,no,3,demo
+DEMO-0477,2026-03-05,Trainee D,P995446,38,M,fit_positive,no,yes,yes,2,2,2,,7.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0059,2026-03-06,Dr A (you),P772584,66,M,screening,no,yes,yes,3,2,2,,14.8,2,2,2,no,1,0,no,no,no,yes,2,demo
+DEMO-0586,2026-03-06,Dr C,P542436,69,F,surveillance,no,yes,yes,3,2,3,,14.4,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0608,2026-03-06,Trainee D,P964380,39,M,screening,no,yes,yes,3,3,3,,7.6,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0131,2026-03-07,Trainee D,P456281,61,M,surveillance,no,no,,2,2,3,,8.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0321,2026-03-07,Dr C,P828863,76,M,diagnostic,no,yes,yes,3,3,3,,6.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0416,2026-03-07,Dr C,P671261,62,M,surveillance,no,yes,yes,2,1,2,,12.7,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0444,2026-03-07,Dr B,P339886,64,F,ibd,yes,excluded,,3,2,2,,7.8,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0403,2026-03-08,Dr A (you),P379784,71,M,diagnostic,no,yes,yes,3,3,2,,9.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0425,2026-03-08,Dr C,P816020,47,M,diagnostic,no,yes,yes,3,3,2,,5.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0075,2026-03-09,Dr C,P985438,50,M,diagnostic,yes,no,,2,2,2,,5.2,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0475,2026-03-09,Dr C,P878957,74,M,surveillance,no,yes,yes,2,2,2,,12.9,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0182,2026-03-10,Dr A (you),P401855,41,M,fit_positive,no,yes,yes,2,3,3,,13,1,1,0,no,1,0,no,no,no,no,1,demo
+DEMO-0340,2026-03-10,Dr A (you),P687094,45,M,surveillance,no,yes,yes,3,2,3,,15.2,3,3,3,no,3,0,no,no,no,no,2,demo
+DEMO-0621,2026-03-10,Dr B,P468827,51,M,diagnostic,yes,yes,yes,2,3,3,,12.5,2,2,2,no,1,0,no,no,no,no,3,demo
+DEMO-0710,2026-03-10,Trainee D,P917003,68,M,therapeutic,no,yes,yes,2,2,2,,7.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0287,2026-03-11,Dr A (you),P116799,45,M,fit_positive,no,yes,yes,3,3,2,,14.2,1,1,1,no,1,0,yes,no,no,no,1,demo
+DEMO-0465,2026-03-11,Trainee D,P997269,64,F,diagnostic,no,yes,yes,3,2,2,,15.2,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0527,2026-03-12,Dr C,P778499,38,F,diagnostic,no,yes,yes,2,3,2,,8.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0604,2026-03-12,Trainee D,P862416,64,M,diagnostic,no,yes,yes,3,2,2,,16,2,2,2,no,1,0,yes,no,no,no,1,demo
+DEMO-0011,2026-03-13,Trainee D,P716632,70,M,surveillance,no,yes,yes,2,3,2,,6.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0347,2026-03-13,Dr A (you),P898974,35,F,diagnostic,no,yes,yes,2,3,2,,7.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0365,2026-03-13,Trainee D,P457319,59,M,fit_positive,no,yes,yes,3,2,2,,12,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0671,2026-03-13,Dr C,P824657,59,M,surveillance,no,yes,yes,3,2,2,,6.8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0392,2026-03-14,Trainee D,P501809,53,F,diagnostic,yes,no,,2,3,2,,6.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0482,2026-03-14,Dr C,P821675,56,M,diagnostic,yes,yes,yes,3,2,2,,9.8,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0521,2026-03-14,Dr A (you),P127995,64,M,ibd,yes,yes,yes,2,3,2,,8.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0455,2026-03-15,Dr B,P423908,40,M,diagnostic,no,yes,yes,2,3,2,,14.1,3,3,3,no,2,0,no,no,no,no,3,demo
+DEMO-0212,2026-03-16,Dr B,P869796,66,F,surveillance,yes,yes,yes,3,3,2,,7.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0327,2026-03-16,Dr C,P813744,53,M,diagnostic,yes,yes,yes,3,2,2,,10.4,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0386,2026-03-16,Dr B,P372545,63,M,fit_positive,no,yes,yes,3,3,3,,11.1,1,1,1,no,1,0,no,no,no,no,3,demo
+DEMO-0124,2026-03-17,Dr C,P594192,49,F,screening,yes,yes,yes,3,3,3,,7.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0147,2026-03-17,Dr A (you),P120893,42,F,diagnostic,yes,yes,yes,2,3,3,,14.6,4,4,4,no,3,1,yes,no,no,no,1,demo
+DEMO-0172,2026-03-17,Dr A (you),P714601,61,M,therapeutic,no,yes,yes,2,3,3,,14.5,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0253,2026-03-17,Dr B,P724768,72,F,diagnostic,yes,yes,yes,3,3,2,,11.2,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0266,2026-03-17,Dr C,P260261,65,M,screening,no,no,,2,2,3,,4.4,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0677,2026-03-17,Dr A (you),P398674,66,M,surveillance,no,yes,yes,2,2,3,,17,4,4,4,no,3,0,no,no,no,no,1,demo
+DEMO-0691,2026-03-17,Dr C,P888795,54,F,screening,no,yes,yes,3,2,2,,5.9,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0079,2026-03-18,Dr C,P477752,77,M,diagnostic,no,yes,yes,2,3,2,,3.6,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0668,2026-03-18,Dr B,P674273,38,M,surveillance,yes,yes,yes,2,3,3,,6.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0127,2026-03-19,Dr A (you),P796601,74,F,screening,yes,yes,yes,2,0,2,,7.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0348,2026-03-19,Dr B,P897091,62,M,therapeutic,yes,yes,yes,2,3,2,,14.4,3,3,3,no,3,0,no,no,no,no,1,demo
+DEMO-0486,2026-03-19,Trainee D,P506317,79,M,diagnostic,no,yes,yes,2,3,2,,6.1,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0525,2026-03-19,Dr C,P535608,52,M,diagnostic,yes,no,,3,3,2,,10.9,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0284,2026-03-20,Dr A (you),P607000,58,F,screening,no,yes,yes,3,2,2,,9.7,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0296,2026-03-20,Dr C,P653522,40,M,fit_positive,yes,yes,yes,3,2,2,,4.7,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0369,2026-03-20,Trainee D,P883345,73,M,diagnostic,yes,no,,3,3,3,,8.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0491,2026-03-20,Trainee D,P333391,77,M,ibd,no,yes,yes,3,2,2,,14.2,1,1,1,no,0,1,no,no,no,no,1,demo
+DEMO-0494,2026-03-20,Dr A (you),P381347,36,M,diagnostic,no,yes,yes,3,2,3,,10.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0693,2026-03-20,Dr A (you),P241108,40,M,fit_positive,yes,yes,yes,2,3,2,,13.9,2,2,1,no,2,0,no,no,no,no,2,demo
+DEMO-0458,2026-03-21,Trainee D,P817486,39,M,ibd,yes,yes,yes,3,0,2,,13.6,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0206,2026-03-22,Trainee D,P385738,44,M,fit_positive,yes,yes,yes,2,3,3,,13.2,1,1,1,no,1,0,yes,no,no,no,3,demo
+DEMO-0226,2026-03-22,Trainee D,P985870,50,M,diagnostic,no,yes,yes,2,2,2,,15.3,1,1,1,no,0,1,no,no,no,no,2,demo
+DEMO-0645,2026-03-22,Trainee D,P148329,64,M,screening,yes,yes,yes,2,2,3,,16.3,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0467,2026-03-23,Dr C,P783486,48,M,therapeutic,no,yes,yes,3,3,3,,4.5,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0120,2026-03-24,Dr A (you),P326503,45,F,surveillance,yes,yes,yes,3,3,3,,15.3,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0222,2026-03-24,Dr C,P865876,66,F,surveillance,no,yes,yes,3,3,3,,3.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0460,2026-03-24,Dr A (you),P564540,73,M,diagnostic,no,yes,yes,3,2,3,,15.2,1,1,1,no,1,0,no,no,no,no,5,demo
+DEMO-0039,2026-03-25,Dr B,P995340,49,F,therapeutic,no,yes,yes,2,2,2,,8.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0152,2026-03-25,Dr A (you),P257023,71,M,surveillance,no,no,,2,2,2,,14.1,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0662,2026-03-25,Trainee D,P902575,53,M,screening,yes,yes,yes,2,3,2,,10.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0134,2026-03-27,Trainee D,P690636,74,F,ibd,no,yes,no,3,2,3,,14,2,2,2,no,1,0,yes,no,no,no,1,demo
+DEMO-0139,2026-03-27,Dr C,P486953,63,M,fit_positive,no,yes,yes,3,2,2,,13.3,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0167,2026-03-27,Dr A (you),P169381,45,F,therapeutic,no,yes,yes,2,3,3,,13.6,2,2,2,no,1,1,no,no,no,no,3,demo
+DEMO-0220,2026-03-27,Trainee D,P395596,41,M,fit_positive,yes,yes,yes,3,2,2,,10.4,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0383,2026-03-27,Dr B,P634308,68,F,screening,no,yes,yes,2,2,3,,7.3,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0092,2026-04-01,Trainee D,P944673,41,F,therapeutic,yes,yes,yes,2,3,2,,12.5,3,3,3,no,3,0,no,no,no,no,1,demo
+DEMO-0498,2026-04-01,Trainee D,P733049,79,M,surveillance,yes,yes,yes,3,2,2,,8,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0503,2026-04-02,Trainee D,P231784,77,F,fit_positive,yes,yes,yes,2,3,3,,16,3,3,3,no,2,0,no,no,no,no,4,demo
+DEMO-0633,2026-04-02,Dr A (you),P761089,74,F,fit_positive,yes,excluded,,2,2,3,,15.9,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0146,2026-04-03,Dr C,P872443,39,F,ibd,no,yes,yes,3,2,2,,6.2,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0245,2026-04-03,Dr B,P966979,68,M,screening,no,yes,yes,2,3,3,,6.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0267,2026-04-03,Trainee D,P596242,39,M,ibd,no,yes,yes,2,3,3,,15.9,4,4,4,no,2,1,no,no,no,no,2,demo
+DEMO-0452,2026-04-04,Dr C,P371886,75,M,therapeutic,yes,yes,yes,3,2,2,,7.8,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0605,2026-04-04,Trainee D,P197669,47,F,screening,yes,yes,yes,2,3,2,,14.2,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0676,2026-04-04,Dr A (you),P985490,37,M,surveillance,no,yes,yes,2,0,2,,9.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0013,2026-04-05,Dr A (you),P445748,52,F,diagnostic,no,yes,yes,2,3,3,,17.5,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0095,2026-04-05,Dr A (you),P369211,71,M,ibd,no,yes,yes,2,3,3,,14.6,1,1,1,no,1,0,yes,no,no,no,1,demo
+DEMO-0280,2026-04-05,Dr B,P582689,66,F,diagnostic,yes,yes,yes,2,2,2,,5.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0539,2026-04-05,Dr B,P966169,56,M,surveillance,no,yes,yes,3,2,3,,12.9,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0297,2026-04-06,Dr C,P560427,58,M,diagnostic,no,yes,yes,3,2,3,,4.4,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0700,2026-04-06,Dr A (you),P115095,52,F,surveillance,no,yes,yes,3,3,2,,12.6,1,1,1,no,0,1,no,no,no,no,3,demo
+DEMO-0047,2026-04-07,Dr C,P949164,43,M,ibd,no,yes,yes,3,3,2,,7.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0377,2026-04-07,Dr C,P501150,75,M,diagnostic,no,yes,yes,3,3,3,,12.7,1,1,1,no,0,1,no,no,no,no,2,demo
+DEMO-0711,2026-04-07,Dr A (you),P651624,43,F,diagnostic,yes,yes,yes,2,3,2,,9.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0276,2026-04-08,Trainee D,P470482,61,M,therapeutic,no,yes,yes,2,2,2,,13.5,3,3,2,no,3,0,no,no,no,no,2,demo
+DEMO-0591,2026-04-08,Dr C,P724260,60,M,diagnostic,no,yes,yes,3,2,3,,12.1,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0109,2026-04-09,Dr B,P487599,65,M,diagnostic,no,yes,yes,2,2,2,,14.5,4,4,4,no,3,0,no,no,no,no,1,demo
+DEMO-0649,2026-04-09,Dr B,P695665,49,M,screening,no,yes,yes,3,3,3,,6.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0349,2026-04-10,Dr A (you),P757964,65,M,diagnostic,no,yes,no,2,2,3,,9.5,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0441,2026-04-10,Dr C,P820235,77,M,ibd,no,yes,yes,2,3,3,,5.9,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0263,2026-04-12,Dr C,P462122,72,M,fit_positive,no,yes,yes,2,2,3,,6.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0024,2026-04-13,Dr B,P326300,50,F,surveillance,no,yes,yes,2,2,2,,15.4,2,2,2,no,0,1,no,no,no,no,3,demo
+DEMO-0681,2026-04-14,Dr B,P300650,77,M,screening,yes,yes,yes,2,1,3,,8.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0639,2026-04-15,Dr B,P192454,70,F,screening,no,yes,yes,2,3,2,,7.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0409,2026-04-17,Dr B,P896344,54,M,surveillance,yes,yes,yes,3,3,3,,15.1,2,2,2,no,0,1,no,no,no,no,4,demo
+DEMO-0550,2026-04-17,Trainee D,P194422,53,M,fit_positive,no,yes,yes,3,2,2,,12.6,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0076,2026-04-18,Dr A (you),P950920,69,F,diagnostic,no,yes,yes,3,2,3,,9.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0193,2026-04-18,Dr B,P427996,39,M,diagnostic,yes,yes,yes,3,3,2,,5.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0184,2026-04-19,Dr C,P292739,35,M,screening,no,yes,yes,2,3,2,,5.9,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0397,2026-04-19,Dr B,P251887,36,M,fit_positive,yes,no,,3,3,2,,7.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0464,2026-04-19,Trainee D,P162887,63,F,therapeutic,no,yes,yes,2,3,2,,9.8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0417,2026-04-20,Trainee D,P172532,68,M,diagnostic,yes,yes,yes,3,2,2,,11.8,3,3,3,no,2,1,no,no,no,no,1,demo
+DEMO-0151,2026-04-21,Trainee D,P538627,64,M,surveillance,no,yes,yes,3,2,2,,7.3,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0317,2026-04-21,Trainee D,P860858,42,M,diagnostic,no,yes,yes,2,3,2,,12.8,2,2,2,no,0,1,no,no,no,no,1,demo
+DEMO-0457,2026-04-21,Dr C,P814106,50,F,diagnostic,no,yes,yes,2,3,2,,10.4,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0055,2026-04-22,Dr C,P495118,62,M,fit_positive,no,yes,yes,3,3,3,,4.3,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0070,2026-04-23,Dr A (you),P725689,35,M,surveillance,no,yes,no,2,3,3,,10.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0373,2026-04-23,Dr B,P265752,56,M,therapeutic,no,yes,yes,2,2,3,,10,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0480,2026-04-23,Dr A (you),P312847,71,M,diagnostic,no,yes,yes,3,3,2,,9.6,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0670,2026-04-23,Trainee D,P673252,42,M,diagnostic,no,yes,yes,3,3,2,,9.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0149,2026-04-24,Dr A (you),P277383,79,M,fit_positive,no,yes,yes,3,2,2,,17.2,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0631,2026-04-24,Dr C,P277922,68,F,fit_positive,no,yes,yes,2,3,3,,4.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0080,2026-04-26,Trainee D,P447559,51,M,diagnostic,yes,yes,yes,2,3,3,,7.9,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0389,2026-04-26,Dr C,P925760,42,F,surveillance,no,yes,yes,2,2,2,,14.2,1,1,1,no,0,1,no,no,no,no,1,demo
+DEMO-0522,2026-04-26,Trainee D,P509211,69,F,therapeutic,no,yes,yes,3,2,2,,9,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0248,2026-04-27,Dr B,P252798,41,F,surveillance,yes,yes,yes,2,2,0,,13.1,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0375,2026-04-27,Dr B,P887279,50,M,surveillance,no,yes,yes,3,3,3,,9.9,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0408,2026-04-27,Dr A (you),P309048,75,M,screening,no,no,,2,2,2,,14.2,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0578,2026-04-27,Dr C,P268565,46,M,therapeutic,no,yes,yes,2,3,3,,8,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0008,2026-05-02,Dr B,P425238,41,M,fit_positive,yes,yes,yes,3,3,3,,7.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0036,2026-05-02,Dr B,P637093,42,M,surveillance,no,yes,no,2,2,2,,6.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0211,2026-05-02,Dr A (you),P508671,65,M,diagnostic,yes,yes,yes,3,3,3,,14.7,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0519,2026-05-02,Dr B,P577959,63,M,diagnostic,no,yes,yes,3,3,3,,14.9,3,3,3,no,1,1,no,no,no,no,1,demo
+DEMO-0690,2026-05-02,Dr A (you),P132074,48,F,ibd,no,yes,no,3,3,2,,16.8,2,2,2,no,1,0,no,no,no,no,4,demo
+DEMO-0077,2026-05-03,Trainee D,P271725,78,F,surveillance,yes,yes,yes,2,1,3,,15.2,2,2,2,no,1,0,yes,no,no,no,1,demo
+DEMO-0090,2026-05-03,Trainee D,P467977,53,F,surveillance,yes,yes,yes,2,2,2,,15.1,1,1,1,no,0,1,no,no,no,no,2,demo
+DEMO-0148,2026-05-03,Trainee D,P861202,55,M,screening,no,yes,yes,3,2,3,,10.2,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0394,2026-05-03,Dr B,P543505,76,M,diagnostic,no,yes,yes,3,2,3,,14,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0501,2026-05-03,Trainee D,P937789,47,F,screening,no,yes,yes,3,2,3,,7.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0118,2026-05-04,Trainee D,P149511,74,M,diagnostic,no,yes,yes,3,3,2,,9.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0530,2026-05-04,Dr B,P378403,43,F,diagnostic,no,yes,yes,3,2,3,,13.6,1,1,1,no,0,1,no,no,no,no,1,demo
+DEMO-0141,2026-05-06,Dr B,P480776,66,M,ibd,yes,yes,yes,2,2,3,,8.6,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0566,2026-05-06,Trainee D,P324202,72,M,surveillance,no,yes,yes,2,3,3,,7.8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0513,2026-05-07,Dr C,P495377,68,F,fit_positive,no,no,,3,2,3,,5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0629,2026-05-08,Dr A (you),P558943,58,F,diagnostic,no,yes,yes,3,3,3,,9.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0660,2026-05-09,Trainee D,P195719,59,M,screening,no,yes,yes,3,2,2,,15.5,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0207,2026-05-10,Dr C,P714300,73,F,ibd,no,yes,yes,3,2,2,,14.1,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0279,2026-05-11,Trainee D,P178360,70,F,screening,yes,yes,yes,3,3,3,,13.8,1,1,0,no,1,0,yes,no,no,no,2,demo
+DEMO-0371,2026-05-11,Trainee D,P784020,57,F,screening,yes,no,,2,3,3,,12.3,1,1,1,no,0,1,no,no,no,no,2,demo
+DEMO-0533,2026-05-11,Trainee D,P781807,62,F,diagnostic,yes,yes,yes,2,2,3,,13.5,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0357,2026-05-13,Dr A (you),P479416,48,M,diagnostic,no,yes,yes,2,2,3,,16.1,2,2,2,no,1,0,no,no,no,no,3,demo
+DEMO-0398,2026-05-13,Dr A (you),P299450,38,F,diagnostic,no,yes,yes,3,2,2,,9.1,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0043,2026-05-14,Dr B,P944573,51,F,therapeutic,no,yes,yes,2,3,2,,14.9,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0411,2026-05-14,Trainee D,P135122,39,F,screening,yes,yes,yes,2,3,2,,16.1,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0456,2026-05-14,Dr C,P749538,59,M,surveillance,yes,yes,yes,3,2,2,,10.7,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0535,2026-05-15,Dr C,P296820,67,F,ibd,yes,yes,yes,2,3,3,,11.9,1,1,0,no,0,0,no,no,no,no,1,demo
+DEMO-0400,2026-05-17,Trainee D,P518667,52,F,fit_positive,no,no,,3,2,2,,10.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0421,2026-05-17,Dr A (you),P947393,63,M,therapeutic,no,yes,yes,2,2,2,,13.3,5,5,5,no,4,0,no,no,no,no,1,demo
+DEMO-0173,2026-05-18,Trainee D,P282568,59,F,ibd,yes,yes,yes,2,2,3,,6.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0323,2026-05-18,Dr C,P303831,40,M,diagnostic,no,yes,no,1,2,2,,7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0432,2026-05-18,Dr A (you),P974265,77,F,ibd,no,yes,yes,2,3,3,,13.4,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0454,2026-05-18,Trainee D,P990635,75,M,fit_positive,no,yes,yes,3,3,2,,8.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0613,2026-05-19,Dr A (you),P813427,70,F,ibd,no,yes,yes,3,3,2,,16.1,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0651,2026-05-19,Trainee D,P914128,40,M,therapeutic,no,yes,yes,3,2,3,,12.9,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0189,2026-05-20,Trainee D,P831365,43,F,therapeutic,yes,yes,yes,1,2,2,,6.4,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0274,2026-05-20,Dr B,P165785,45,F,therapeutic,no,yes,no,3,3,2,,9.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0341,2026-05-20,Dr C,P551194,57,M,therapeutic,no,yes,yes,2,2,2,,10.2,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0171,2026-05-21,Dr B,P253545,75,M,screening,no,yes,yes,2,3,3,,8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0318,2026-05-21,Dr A (you),P607450,54,M,therapeutic,no,yes,yes,3,2,3,,6.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0541,2026-05-21,Dr C,P709092,41,F,surveillance,no,yes,yes,3,2,3,,9.6,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0705,2026-05-22,Dr B,P362406,42,F,screening,no,yes,no,2,2,2,,5.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0396,2026-05-24,Trainee D,P948221,68,M,ibd,no,yes,yes,2,2,3,,6.5,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0489,2026-05-24,Trainee D,P936738,68,F,ibd,no,yes,yes,2,3,3,,15.4,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0683,2026-05-24,Dr C,P899199,36,F,fit_positive,yes,no,,2,3,3,,6.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0309,2026-05-25,Dr C,P294383,63,F,screening,no,yes,yes,3,2,2,,12.6,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0434,2026-05-25,Dr A (you),P288564,64,F,surveillance,no,yes,yes,2,2,3,,14.2,1,1,1,no,0,0,no,no,no,no,3,demo
+DEMO-0041,2026-05-26,Trainee D,P998694,59,M,diagnostic,no,yes,yes,2,3,3,,9.3,0,0,0,no,0,0,no,yes,no,no,1,demo
+DEMO-0073,2026-05-26,Dr C,P362534,69,M,screening,no,no,,2,2,2,,8.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0153,2026-05-26,Dr A (you),P530878,71,F,diagnostic,no,yes,yes,3,3,2,,10.6,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0593,2026-05-26,Dr C,P950380,38,F,diagnostic,no,yes,yes,3,2,3,,7.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0083,2026-05-27,Trainee D,P510126,78,M,fit_positive,yes,yes,yes,3,3,0,,8.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0099,2026-05-27,Trainee D,P979400,64,F,screening,no,no,,3,2,2,,15.6,3,3,3,no,1,1,no,no,no,no,2,demo
+DEMO-0472,2026-05-27,Trainee D,P176815,63,M,therapeutic,yes,yes,yes,3,3,3,,9.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0007,2026-06-01,Dr C,P149123,73,F,ibd,no,no,,3,3,3,,5.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0100,2026-06-01,Dr B,P665538,61,M,surveillance,no,yes,yes,2,2,3,,6.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0431,2026-06-04,Dr B,P430540,57,F,screening,yes,no,,2,2,0,,13.1,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0715,2026-06-04,Dr A (you),P827679,40,F,diagnostic,yes,yes,yes,3,2,2,,10.5,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0181,2026-06-05,Trainee D,P850363,66,F,diagnostic,yes,yes,yes,2,3,3,,6.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0335,2026-06-05,Dr B,P644280,61,M,fit_positive,no,yes,yes,3,2,3,,11.4,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0448,2026-06-05,Dr C,P744991,55,F,diagnostic,yes,yes,yes,2,2,3,,6.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0459,2026-06-05,Dr A (you),P399616,76,M,diagnostic,no,yes,no,1,2,3,,14.6,2,2,2,no,1,0,no,no,no,no,2,demo
+DEMO-0497,2026-06-05,Trainee D,P914662,53,M,diagnostic,yes,yes,yes,2,3,3,,8.8,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0634,2026-06-05,Trainee D,P637023,69,F,diagnostic,yes,yes,yes,3,2,2,,13.4,1,1,1,no,1,0,yes,no,no,no,1,demo
+DEMO-0672,2026-06-05,Dr A (you),P852138,63,F,surveillance,no,yes,yes,2,3,3,,14.3,3,3,2,no,2,0,no,no,no,no,2,demo
+DEMO-0032,2026-06-06,Trainee D,P872339,57,F,screening,no,yes,yes,2,2,2,,7.6,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0068,2026-06-06,Dr A (you),P958787,79,M,diagnostic,no,yes,yes,2,3,2,,10.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0461,2026-06-06,Dr A (you),P975406,43,F,fit_positive,no,yes,yes,2,2,3,,11.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0543,2026-06-06,Dr B,P999702,50,M,screening,no,yes,yes,2,2,2,,7.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0089,2026-06-07,Dr C,P591815,52,F,ibd,yes,yes,yes,2,1,2,,13.9,3,3,3,no,2,1,yes,no,no,no,1,demo
+DEMO-0133,2026-06-07,Trainee D,P353268,76,F,surveillance,no,yes,yes,3,3,3,,12.2,4,4,4,no,4,0,no,no,no,no,3,demo
+DEMO-0292,2026-06-08,Dr C,P594743,50,M,screening,yes,yes,yes,2,3,3,,13.8,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0536,2026-06-08,Dr A (you),P235319,79,M,surveillance,yes,yes,yes,3,2,3,,17.5,2,2,2,no,2,0,no,no,no,no,2,demo
+DEMO-0568,2026-06-08,Dr A (you),P787962,35,F,surveillance,no,yes,yes,2,2,2,,7.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0038,2026-06-09,Dr A (you),P505364,75,F,diagnostic,no,yes,no,3,3,2,,10.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0216,2026-06-09,Dr C,P720714,67,M,therapeutic,yes,yes,yes,2,2,3,,12.2,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0351,2026-06-09,Dr C,P769274,78,F,ibd,no,yes,yes,2,2,3,,12.3,1,1,1,no,0,0,no,yes,no,no,1,demo
+DEMO-0450,2026-06-09,Dr A (you),P459065,57,M,therapeutic,yes,yes,yes,2,1,2,,15.2,2,2,2,no,2,0,no,no,no,no,2,demo
+DEMO-0463,2026-06-09,Dr C,P686032,50,M,diagnostic,yes,yes,yes,2,3,3,,9.8,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0589,2026-06-09,Dr B,P534627,63,F,screening,yes,yes,yes,3,3,3,,12.5,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0632,2026-06-12,Trainee D,P340426,40,M,diagnostic,no,yes,yes,2,2,2,,9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0252,2026-06-14,Dr C,P677908,64,F,screening,yes,yes,yes,3,3,2,,4.3,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0571,2026-06-14,Dr A (you),P815963,73,F,therapeutic,no,yes,yes,3,3,2,,14.2,2,2,2,no,2,0,no,no,no,no,3,demo
+DEMO-0094,2026-06-17,Dr C,P462590,60,M,diagnostic,no,yes,no,3,3,2,,12.5,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0609,2026-06-17,Dr B,P646871,61,M,therapeutic,no,yes,yes,2,2,3,,6.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0136,2026-06-18,Dr C,P810499,37,F,screening,yes,no,,2,3,2,,14,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0195,2026-06-18,Dr B,P614582,62,M,ibd,no,yes,yes,3,3,3,,7.7,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0436,2026-06-18,Trainee D,P883860,64,F,surveillance,yes,yes,yes,3,2,2,,8.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0716,2026-06-18,Dr C,P888883,42,F,diagnostic,no,yes,yes,2,2,2,,5.2,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0062,2026-06-19,Trainee D,P808444,44,F,screening,yes,yes,yes,3,2,3,,9.7,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0278,2026-06-19,Trainee D,P926684,47,F,fit_positive,yes,excluded,,3,2,2,,12.9,2,2,2,no,1,0,no,no,no,no,4,demo
+DEMO-0692,2026-06-19,Dr A (you),P295640,35,M,surveillance,yes,yes,yes,2,2,2,,13.5,1,1,0,no,0,1,no,no,no,no,2,demo
+DEMO-0121,2026-06-20,Dr C,P700918,45,M,diagnostic,no,yes,no,2,3,2,,7.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0708,2026-06-20,Trainee D,P878885,70,F,surveillance,no,excluded,,3,2,3,,13.1,3,3,3,no,3,0,no,no,no,no,1,demo
+DEMO-0376,2026-06-21,Trainee D,P205253,39,F,diagnostic,no,yes,yes,3,3,3,,12.5,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0401,2026-06-21,Dr B,P535543,71,F,diagnostic,yes,yes,yes,3,3,2,,9.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0224,2026-06-22,Dr C,P764468,68,M,ibd,no,yes,yes,3,2,2,,13.7,3,3,3,no,2,0,no,no,no,no,2,demo
+DEMO-0575,2026-06-22,Dr A (you),P439112,79,M,ibd,no,yes,yes,3,3,2,,17.2,1,1,1,no,0,0,no,no,no,no,4,demo
+DEMO-0682,2026-06-22,Dr C,P219754,73,F,surveillance,yes,yes,yes,2,3,2,,12.3,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0185,2026-06-23,Dr A (you),P329062,41,M,ibd,no,yes,yes,2,3,3,,12.8,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0490,2026-06-23,Dr A (you),P496030,35,F,diagnostic,no,yes,yes,3,2,3,,7.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0514,2026-06-23,Trainee D,P541648,47,F,diagnostic,no,yes,yes,2,3,2,,6.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0223,2026-06-24,Dr B,P705580,63,F,diagnostic,no,no,,0,3,3,,6.5,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0453,2026-06-24,Dr B,P214672,57,M,diagnostic,no,yes,yes,3,3,2,,5.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0176,2026-06-25,Trainee D,P728302,75,M,surveillance,no,yes,yes,2,2,2,,15.9,1,1,1,no,0,0,no,no,no,no,4,demo
+DEMO-0204,2026-06-25,Trainee D,P351182,74,F,screening,yes,yes,yes,3,3,2,,13.6,1,1,1,no,0,1,no,no,no,no,4,demo
+DEMO-0620,2026-06-25,Dr A (you),P738416,50,M,screening,yes,yes,yes,2,3,2,,16.4,4,4,4,no,2,1,no,no,no,no,1,demo
+DEMO-0510,2026-06-26,Dr B,P538382,55,M,screening,no,yes,yes,3,2,3,,11.5,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0110,2026-06-27,Dr A (you),P308858,39,M,surveillance,no,yes,yes,3,3,2,,8.4,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0161,2026-06-27,Dr B,P583721,65,M,diagnostic,yes,yes,yes,1,2,2,,11.1,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0074,2026-07-01,Dr A (you),P296247,73,M,screening,yes,yes,yes,3,2,3,,15.8,3,3,3,no,3,0,no,no,no,no,2,demo
+DEMO-0275,2026-07-01,Trainee D,P653642,68,F,therapeutic,yes,yes,yes,2,2,2,,6.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0641,2026-07-01,Dr C,P292219,49,M,diagnostic,no,yes,no,3,3,2,,13.4,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0542,2026-07-02,Dr B,P738421,53,M,ibd,yes,excluded,,3,2,2,,12.9,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0271,2026-07-03,Dr C,P341445,65,M,surveillance,no,yes,yes,2,3,2,,11.1,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0583,2026-07-03,Dr B,P841457,37,F,surveillance,no,yes,yes,2,2,2,,15.4,3,3,3,no,2,0,no,no,no,no,2,demo
+DEMO-0584,2026-07-03,Dr C,P662005,47,M,surveillance,yes,no,,3,2,3,,5.3,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0666,2026-07-03,Dr B,P959383,77,F,surveillance,yes,yes,yes,2,2,3,,5.7,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0546,2026-07-04,Trainee D,P818722,78,F,diagnostic,no,yes,yes,3,2,2,,7.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0093,2026-07-05,Dr C,P723969,63,M,therapeutic,no,yes,yes,2,2,2,,7,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0257,2026-07-05,Trainee D,P920352,40,M,ibd,no,yes,yes,2,3,3,,6.8,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0379,2026-07-05,Trainee D,P809635,67,M,surveillance,yes,no,,2,2,2,,13.7,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0612,2026-07-05,Trainee D,P454767,61,M,screening,no,yes,yes,3,2,2,,9,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0004,2026-07-06,Dr C,P686505,45,F,therapeutic,no,yes,no,3,2,3,,14.4,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0019,2026-07-06,Dr C,P656832,62,F,ibd,no,yes,yes,3,3,2,,5.8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0102,2026-07-06,Trainee D,P206610,55,M,diagnostic,no,no,,3,2,3,,15.7,2,2,2,no,2,0,no,no,no,no,2,demo
+DEMO-0135,2026-07-06,Trainee D,P523871,63,M,ibd,no,no,,3,3,2,,6.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0516,2026-07-06,Dr C,P679338,54,M,diagnostic,no,yes,yes,2,3,2,,9.8,1,1,1,no,1,0,no,no,no,no,3,demo
+DEMO-0585,2026-07-06,Dr A (you),P537231,50,F,screening,yes,yes,yes,2,2,2,,16.6,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0037,2026-07-07,Dr C,P858244,35,M,surveillance,yes,yes,yes,2,3,3,,8.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0072,2026-07-07,Dr A (you),P183557,74,F,diagnostic,yes,yes,yes,2,3,3,,17.3,3,3,3,no,3,0,no,no,no,no,3,demo
+DEMO-0451,2026-07-07,Dr B,P924050,62,M,surveillance,no,yes,yes,3,3,2,,15.6,4,4,4,no,4,0,no,no,no,no,2,demo
+DEMO-0502,2026-07-07,Dr B,P949245,66,F,fit_positive,no,yes,yes,2,3,3,,9.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0709,2026-07-07,Dr C,P776539,59,M,therapeutic,no,yes,yes,2,3,2,,13.7,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0035,2026-07-08,Trainee D,P613685,62,M,surveillance,no,yes,yes,2,2,3,,6.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0192,2026-07-08,Dr B,P617045,54,M,diagnostic,yes,yes,yes,3,2,2,,9.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0225,2026-07-08,Dr C,P686097,40,F,diagnostic,yes,yes,yes,2,3,2,,6.3,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0270,2026-07-08,Trainee D,P790746,71,M,therapeutic,no,yes,yes,3,3,3,,9.7,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0466,2026-07-08,Dr B,P202018,64,F,surveillance,no,yes,yes,1,2,3,,6.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0619,2026-07-09,Dr B,P766589,47,M,diagnostic,yes,yes,yes,0,2,2,,15,3,3,3,no,3,0,no,no,no,no,2,demo
+DEMO-0020,2026-07-10,Trainee D,P550974,52,M,diagnostic,no,yes,yes,3,0,3,,8.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0154,2026-07-10,Dr C,P562954,73,M,therapeutic,yes,yes,yes,3,3,3,,11.3,2,2,2,no,2,0,no,no,no,no,4,demo
+DEMO-0686,2026-07-10,Dr A (you),P123565,60,F,screening,no,yes,yes,3,3,3,,13.7,2,2,2,no,2,0,yes,no,no,no,1,demo
+DEMO-0053,2026-07-11,Dr B,P867792,48,M,diagnostic,no,yes,yes,2,3,3,,14.8,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0056,2026-07-11,Trainee D,P388186,48,F,diagnostic,no,yes,yes,2,3,2,,15.2,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0293,2026-07-11,Dr A (you),P590636,52,F,diagnostic,no,yes,yes,2,2,3,,6.5,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0155,2026-07-12,Dr A (you),P494928,50,M,ibd,no,yes,yes,2,3,3,,12.5,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0326,2026-07-12,Dr C,P864087,55,F,surveillance,yes,yes,yes,3,3,3,,8.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0232,2026-07-13,Dr A (you),P308859,78,M,surveillance,no,yes,yes,2,2,2,,7.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0537,2026-07-13,Dr A (you),P651162,58,M,surveillance,yes,yes,yes,3,3,3,,13.7,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0283,2026-07-14,Dr A (you),P213138,73,F,screening,no,excluded,,2,3,3,,15.8,2,2,2,no,1,0,no,no,no,no,4,demo
+DEMO-0304,2026-07-14,Trainee D,P644882,77,F,screening,no,yes,yes,3,3,3,,10.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0390,2026-07-14,Dr B,P573422,49,M,screening,yes,yes,yes,2,2,3,,6.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0529,2026-07-14,Dr C,P728131,40,F,surveillance,yes,yes,yes,3,2,3,,6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0042,2026-07-15,Dr A (you),P383194,60,M,diagnostic,no,yes,yes,3,2,2,,7.5,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0428,2026-07-15,Trainee D,P491253,39,M,surveillance,yes,yes,yes,3,2,3,,16.1,1,1,0,no,0,0,no,no,no,no,1,demo
+DEMO-0545,2026-07-15,Dr A (you),P777006,76,F,therapeutic,yes,yes,yes,2,3,3,,7.8,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0655,2026-07-15,Dr A (you),P684177,39,F,screening,no,yes,yes,3,2,3,,14,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0132,2026-07-17,Dr B,P510687,68,M,therapeutic,yes,yes,yes,3,2,3,,14.4,4,4,4,no,4,0,no,no,no,no,1,demo
+DEMO-0361,2026-07-17,Dr A (you),P740591,48,M,diagnostic,yes,yes,yes,2,2,3,,15.3,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0555,2026-07-17,Trainee D,P608847,54,M,screening,yes,yes,yes,2,2,2,,11.5,2,2,2,no,2,0,no,no,no,no,5,demo
+DEMO-0636,2026-07-17,Trainee D,P885099,58,M,surveillance,no,yes,yes,3,3,2,,6.3,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0701,2026-07-17,Dr C,P737329,59,F,surveillance,no,no,,3,3,2,,14.2,2,2,2,no,1,0,no,no,no,no,2,demo
+DEMO-0044,2026-07-18,Trainee D,P825752,37,F,ibd,no,yes,yes,2,2,2,,14,1,1,1,no,0,0,no,no,no,no,4,demo
+DEMO-0231,2026-07-18,Trainee D,P882256,40,F,ibd,yes,yes,yes,3,3,2,,5.9,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0581,2026-07-18,Dr A (you),P831845,61,F,fit_positive,yes,yes,yes,2,3,3,,13.5,1,1,1,no,1,0,yes,no,no,no,1,demo
+DEMO-0714,2026-07-18,Dr B,P933197,79,M,diagnostic,yes,yes,yes,2,2,2,,14.8,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0244,2026-07-20,Dr B,P206455,63,F,fit_positive,no,yes,yes,2,3,3,,12.8,3,3,3,no,2,0,no,no,no,no,1,demo
+DEMO-0319,2026-07-20,Trainee D,P958787,41,M,diagnostic,no,yes,yes,2,3,3,,5.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0569,2026-07-20,Trainee D,P761355,52,F,fit_positive,no,yes,yes,1,2,2,,5.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0009,2026-07-22,Dr B,P716019,63,F,fit_positive,no,yes,yes,3,3,3,,7.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0117,2026-07-22,Dr A (you),P143379,43,M,diagnostic,no,yes,yes,3,2,3,,14.2,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0699,2026-07-22,Dr B,P508923,41,F,screening,no,no,,3,2,2,,12.5,1,1,1,no,0,0,no,no,no,no,3,demo
+DEMO-0025,2026-07-23,Trainee D,P248473,66,F,diagnostic,yes,yes,yes,2,3,3,,8.6,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0175,2026-07-23,Trainee D,P605402,50,M,ibd,no,yes,yes,3,3,3,,6.3,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0187,2026-07-23,Dr C,P194758,56,F,ibd,no,yes,yes,3,2,2,,11.8,1,1,1,no,0,1,no,no,no,no,1,demo
+DEMO-0295,2026-07-23,Trainee D,P941504,71,M,screening,no,yes,yes,3,2,3,,16,1,1,1,no,1,0,yes,no,no,no,2,demo
+DEMO-0385,2026-07-23,Trainee D,P167909,48,M,surveillance,no,yes,yes,2,2,2,,5.8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0306,2026-07-24,Dr A (you),P966199,58,M,therapeutic,yes,yes,yes,3,3,2,,15.5,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0446,2026-07-24,Dr A (you),P906797,70,F,screening,yes,yes,yes,2,3,2,,17.1,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0599,2026-07-24,Dr A (you),P695146,37,M,therapeutic,yes,excluded,,2,2,2,,7.1,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0235,2026-07-25,Dr A (you),P279961,52,M,screening,no,yes,yes,3,3,3,,15.6,3,3,3,no,3,0,no,no,no,no,1,demo
+DEMO-0561,2026-07-27,Dr A (you),P355923,69,F,therapeutic,no,yes,yes,3,2,3,,15,1,1,1,no,1,0,no,no,no,no,3,demo
+DEMO-0647,2026-07-27,Dr A (you),P726867,43,M,ibd,yes,no,,2,2,2,,7.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0101,2026-08-01,Trainee D,P513210,58,F,diagnostic,yes,yes,yes,2,2,3,,7.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0557,2026-08-01,Dr B,P902893,69,M,screening,no,yes,yes,2,3,3,,14.4,3,3,3,no,2,0,no,no,no,no,2,demo
+DEMO-0696,2026-08-01,Dr A (you),P282551,57,M,fit_positive,no,yes,yes,2,2,3,,16.2,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0657,2026-08-02,Dr C,P814769,42,F,therapeutic,no,yes,no,2,0,2,,6.8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0694,2026-08-02,Dr B,P296720,49,M,therapeutic,no,yes,yes,0,3,3,,6.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0105,2026-08-03,Dr B,P217336,42,F,diagnostic,no,yes,yes,2,3,2,,12.2,1,1,1,no,0,0,no,no,no,no,3,demo
+DEMO-0255,2026-08-03,Dr C,P752356,60,F,surveillance,no,no,,2,3,2,,11,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0303,2026-08-03,Trainee D,P234878,51,M,surveillance,no,yes,yes,3,3,2,,9.5,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0462,2026-08-04,Dr B,P224864,38,F,screening,yes,yes,yes,3,3,2,,11.3,3,3,3,no,3,0,no,no,no,no,1,demo
+DEMO-0228,2026-08-05,Dr A (you),P897764,74,F,diagnostic,yes,yes,yes,2,2,3,,16,2,2,2,no,1,0,no,no,no,no,2,demo
+DEMO-0610,2026-08-05,Trainee D,P168834,54,M,surveillance,yes,no,,2,3,3,,15.4,3,3,3,no,3,0,yes,no,no,no,1,demo
+DEMO-0251,2026-08-06,Dr C,P667441,65,F,ibd,no,no,,3,2,3,,10.5,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0260,2026-08-07,Dr C,P639689,70,M,therapeutic,no,yes,yes,3,2,2,,7.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0512,2026-08-07,Dr A (you),P965830,66,M,surveillance,yes,yes,yes,2,2,2,,15.7,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0107,2026-08-08,Dr C,P225792,43,F,ibd,yes,yes,yes,2,2,3,,5.5,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0215,2026-08-08,Trainee D,P174218,63,F,diagnostic,yes,yes,yes,2,3,2,,6.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0234,2026-08-08,Dr C,P865216,41,F,ibd,no,yes,yes,2,2,3,,12.6,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0186,2026-08-09,Dr B,P423963,53,M,screening,yes,yes,yes,2,3,2,,15.2,1,1,0,no,0,0,no,no,no,no,1,demo
+DEMO-0246,2026-08-09,Trainee D,P392127,42,M,surveillance,no,yes,yes,3,2,3,,11.8,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0060,2026-08-10,Dr C,P141355,46,F,diagnostic,no,yes,yes,3,2,3,,4.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0300,2026-08-10,Trainee D,P471377,48,F,surveillance,no,no,,3,2,3,,9.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0544,2026-08-10,Trainee D,P371151,35,M,diagnostic,no,yes,yes,3,2,2,,10.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0560,2026-08-10,Trainee D,P940148,77,F,screening,yes,yes,yes,3,3,2,,9.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0534,2026-08-11,Dr C,P194512,38,M,fit_positive,no,yes,yes,3,2,2,,6.2,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0241,2026-08-12,Dr C,P779169,76,F,diagnostic,no,yes,yes,3,3,2,,13.6,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0259,2026-08-12,Dr C,P424208,36,F,diagnostic,no,yes,yes,2,3,2,,4.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0048,2026-08-13,Dr B,P959283,38,M,surveillance,yes,yes,yes,2,3,3,,14.4,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0652,2026-08-13,Dr C,P303943,56,F,ibd,yes,yes,yes,3,2,2,,14.5,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0180,2026-08-15,Dr C,P488070,50,M,screening,no,yes,yes,1,3,3,,13.7,1,1,1,no,0,0,no,yes,no,no,1,demo
+DEMO-0387,2026-08-15,Dr C,P334139,50,M,surveillance,yes,yes,no,3,1,3,,7.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0430,2026-08-16,Dr B,P950480,46,M,fit_positive,no,yes,yes,3,2,2,,15.7,2,2,1,no,2,0,no,no,no,no,1,demo
+DEMO-0698,2026-08-16,Dr B,P466930,60,F,screening,no,yes,yes,3,3,3,,11.8,3,3,3,no,2,0,no,no,no,no,1,demo
+DEMO-0720,2026-08-16,Dr C,P661685,54,M,therapeutic,no,yes,yes,3,3,3,,6.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0310,2026-08-17,Trainee D,P666720,57,F,surveillance,no,yes,yes,3,2,2,,12.9,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0218,2026-08-18,Dr B,P486218,57,M,screening,no,yes,yes,2,2,2,,12,3,3,3,no,2,1,no,no,no,no,1,demo
+DEMO-0258,2026-08-18,Dr B,P278479,53,F,diagnostic,no,no,,2,2,3,,15.4,1,1,1,no,1,0,no,no,no,no,4,demo
+DEMO-0342,2026-08-19,Dr B,P769955,49,M,screening,yes,yes,yes,3,2,2,,8.3,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0345,2026-08-19,Dr B,P436099,74,F,ibd,no,yes,yes,3,3,2,,13.4,1,1,1,no,0,0,no,no,no,no,3,demo
+DEMO-0012,2026-08-20,Dr C,P144480,48,M,ibd,no,yes,yes,3,3,3,,10.9,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0213,2026-08-20,Trainee D,P785149,70,F,diagnostic,no,yes,yes,2,3,2,,13.5,2,2,2,no,2,0,no,no,no,no,4,demo
+DEMO-0499,2026-08-20,Dr B,P606070,66,F,diagnostic,yes,yes,yes,2,3,2,,5.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0611,2026-08-21,Dr C,P984294,76,M,diagnostic,no,no,,3,1,2,,7.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0190,2026-08-22,Dr C,P358880,39,F,therapeutic,yes,no,,2,2,2,,4.5,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0322,2026-08-22,Dr C,P689127,67,M,screening,no,yes,yes,3,2,3,,11.6,1,1,0,no,0,0,no,no,no,no,2,demo
+DEMO-0104,2026-08-23,Dr B,P491724,74,M,diagnostic,no,yes,yes,2,2,3,,5.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0169,2026-08-23,Dr C,P651650,77,F,screening,no,yes,yes,2,3,3,,4.4,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0289,2026-08-23,Dr A (you),P376472,63,M,diagnostic,yes,yes,yes,2,3,3,,13.6,2,2,2,no,1,0,no,no,no,no,2,demo
+DEMO-0352,2026-08-23,Dr A (you),P590634,71,F,therapeutic,no,yes,yes,2,2,2,,13.8,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0402,2026-08-23,Dr B,P976873,43,F,ibd,no,yes,yes,2,2,2,,14.9,1,1,0,no,0,0,no,no,no,no,2,demo
+DEMO-0485,2026-08-23,Dr C,P381761,64,M,diagnostic,no,yes,yes,2,3,2,,11.5,4,4,4,no,4,0,no,no,no,no,3,demo
+DEMO-0697,2026-08-23,Dr B,P750421,48,M,diagnostic,no,yes,yes,3,3,3,,12.7,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0016,2026-08-24,Dr B,P737142,73,F,fit_positive,no,yes,yes,3,3,2,,16,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0273,2026-08-24,Trainee D,P950122,54,M,screening,no,yes,yes,2,0,2,,14.6,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0358,2026-08-25,Dr A (you),P988166,73,M,diagnostic,yes,yes,yes,3,2,2,,14,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0504,2026-08-25,Trainee D,P846051,69,F,screening,no,yes,yes,3,2,3,,5.8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0179,2026-08-26,Trainee D,P445827,58,F,screening,no,yes,yes,2,3,2,,12.7,1,1,1,no,0,0,no,no,no,no,3,demo
+DEMO-0305,2026-08-26,Dr C,P680811,35,M,diagnostic,no,yes,yes,2,3,2,,8,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0517,2026-08-26,Dr A (you),P896302,53,M,fit_positive,no,yes,yes,3,3,3,,16.3,1,1,1,no,0,1,no,no,no,no,1,demo
+DEMO-0704,2026-08-26,Dr C,P719502,41,M,diagnostic,no,yes,yes,3,3,3,,7.6,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0399,2026-08-27,Trainee D,P457080,35,M,diagnostic,no,yes,yes,2,3,3,,8.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0003,2026-09-01,Dr A (you),P216423,47,M,therapeutic,no,yes,no,3,2,2,,7.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0114,2026-09-01,Dr C,P288112,49,M,screening,no,yes,yes,3,2,3,,14.1,2,2,2,no,1,0,no,no,no,no,2,demo
+DEMO-0719,2026-09-01,Dr B,P999419,67,F,therapeutic,yes,yes,yes,3,3,3,,8.5,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0183,2026-09-02,Dr A (you),P668685,56,M,diagnostic,yes,yes,yes,1,3,2,,10.2,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0447,2026-09-02,Dr A (you),P800768,62,F,therapeutic,no,yes,yes,3,3,2,,10.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0217,2026-09-03,Dr A (you),P227003,37,F,diagnostic,no,yes,yes,2,3,3,,15.9,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0531,2026-09-03,Dr B,P625152,42,M,ibd,yes,excluded,,3,2,3,,15.1,2,2,2,no,2,0,no,no,no,yes,2,demo
+DEMO-0528,2026-09-04,Dr A (you),P316047,65,M,diagnostic,no,yes,yes,2,2,3,,13.7,1,1,1,no,1,0,yes,no,no,no,3,demo
+DEMO-0116,2026-09-05,Dr B,P257718,56,F,surveillance,yes,yes,yes,3,3,2,,15.4,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0144,2026-09-06,Dr A (you),P909745,51,F,screening,yes,yes,yes,2,2,0,,7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0689,2026-09-06,Dr B,P175457,77,M,surveillance,no,yes,yes,2,3,3,,12.9,4,4,4,no,3,0,no,no,no,no,2,demo
+DEMO-0331,2026-09-07,Dr C,P760706,44,M,screening,no,yes,yes,2,3,2,,12.1,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0419,2026-09-07,Dr A (you),P639163,38,F,surveillance,yes,yes,yes,2,3,2,,7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0081,2026-09-08,Dr A (you),P416136,59,M,diagnostic,yes,yes,no,2,2,3,,15.9,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0298,2026-09-08,Dr C,P971581,35,M,surveillance,no,yes,yes,3,1,2,,14,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0596,2026-09-08,Dr B,P545626,63,M,diagnostic,no,yes,yes,2,2,3,,14.9,2,2,1,no,2,0,no,no,no,no,1,demo
+DEMO-0418,2026-09-09,Dr C,P252631,77,M,screening,no,yes,yes,3,2,3,,3.9,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0572,2026-09-09,Dr B,P608194,69,F,ibd,no,yes,yes,2,2,2,,15.8,2,2,2,no,0,1,no,no,no,no,1,demo
+DEMO-0040,2026-09-11,Dr B,P687729,44,M,diagnostic,no,yes,yes,3,3,3,,15.1,2,2,1,no,1,0,no,no,no,no,1,demo
+DEMO-0495,2026-09-11,Dr B,P478320,44,F,ibd,no,yes,yes,2,2,3,,9.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0688,2026-09-11,Trainee D,P187262,46,F,diagnostic,no,yes,yes,2,2,2,,9.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0050,2026-09-13,Dr C,P251475,61,F,screening,no,yes,yes,3,2,2,,3.9,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0301,2026-09-13,Dr C,P657308,44,F,screening,yes,yes,yes,2,3,3,,4.5,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0410,2026-09-13,Dr A (you),P124874,41,F,diagnostic,no,yes,yes,3,3,2,,7.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0476,2026-09-13,Dr A (you),P591916,73,M,screening,no,yes,yes,3,3,3,,13.7,2,2,2,no,1,0,no,no,no,no,2,demo
+DEMO-0414,2026-09-14,Dr B,P758182,40,M,therapeutic,yes,yes,no,2,2,2,,6.6,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0129,2026-09-15,Trainee D,P572008,35,M,diagnostic,yes,yes,yes,2,2,0,,14.8,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0091,2026-09-16,Dr A (you),P474424,66,F,screening,yes,yes,yes,3,2,3,,6.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0427,2026-09-16,Trainee D,P730600,36,M,diagnostic,no,yes,yes,3,2,2,,6.7,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0028,2026-09-17,Trainee D,P319371,36,F,screening,no,yes,yes,2,2,3,,15.7,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0123,2026-09-17,Trainee D,P586941,76,M,diagnostic,no,yes,yes,2,0,3,,9.5,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0230,2026-09-17,Dr B,P983350,52,F,therapeutic,yes,yes,yes,2,2,2,,8.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0364,2026-09-17,Trainee D,P597526,73,M,surveillance,no,yes,yes,3,3,2,,15.1,2,2,2,no,1,1,no,no,no,no,2,demo
+DEMO-0240,2026-09-18,Dr B,P351207,69,M,screening,no,yes,yes,3,2,3,,5.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0205,2026-09-19,Trainee D,P969704,42,M,diagnostic,no,yes,yes,3,3,3,,13.6,4,4,4,no,4,0,no,no,no,no,1,demo
+DEMO-0478,2026-09-19,Trainee D,P153103,43,M,surveillance,yes,yes,yes,3,2,2,,12.9,1,1,1,no,0,1,no,no,no,no,1,demo
+DEMO-0196,2026-09-20,Trainee D,P588614,64,F,fit_positive,no,yes,yes,3,3,3,,13.5,2,2,2,no,0,1,no,no,no,no,2,demo
+DEMO-0268,2026-09-20,Dr B,P415031,72,F,surveillance,yes,yes,yes,2,3,3,,13.5,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0659,2026-09-20,Dr B,P931053,49,M,ibd,no,yes,yes,3,2,2,,7.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0084,2026-09-21,Dr B,P996588,56,M,therapeutic,no,yes,yes,3,3,3,,6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0198,2026-09-21,Trainee D,P553898,49,F,therapeutic,no,yes,yes,2,2,1,,14.8,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0160,2026-09-22,Trainee D,P868382,69,F,screening,no,no,,3,3,3,,7.5,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0264,2026-09-22,Dr A (you),P418228,69,M,diagnostic,yes,yes,yes,2,3,2,,15.8,2,2,2,no,0,1,no,no,no,no,1,demo
+DEMO-0128,2026-09-23,Dr C,P675954,64,M,surveillance,yes,yes,yes,2,2,3,,4.9,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0650,2026-09-23,Dr C,P143957,43,F,surveillance,no,yes,yes,2,2,2,,7.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0023,2026-09-24,Trainee D,P578212,68,F,diagnostic,no,yes,yes,2,2,3,,14,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0302,2026-09-24,Dr B,P471109,57,F,diagnostic,yes,yes,yes,3,2,2,,13,1,1,1,no,0,1,no,no,no,no,2,demo
+DEMO-0524,2026-09-24,Dr C,P877047,50,M,surveillance,no,yes,yes,3,3,2,,13.7,2,2,2,no,2,0,no,no,no,no,1,demo
+DEMO-0547,2026-09-24,Dr C,P449939,40,M,ibd,no,yes,yes,3,3,2,,12.6,1,1,1,no,0,0,no,no,no,no,4,demo
+DEMO-0085,2026-09-25,Dr B,P110365,39,F,screening,no,yes,yes,3,3,2,,8.5,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0420,2026-09-25,Trainee D,P208195,41,M,diagnostic,yes,yes,yes,3,2,3,,6.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0474,2026-09-25,Dr C,P352102,46,M,screening,no,yes,yes,3,2,0,,6.8,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0312,2026-09-26,Dr A (you),P591017,48,F,diagnostic,yes,yes,yes,2,3,2,,13.8,3,3,3,no,3,0,no,no,no,no,1,demo
+DEMO-0325,2026-09-26,Dr A (you),P135164,47,M,therapeutic,yes,yes,yes,3,3,3,,11.4,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0507,2026-09-26,Dr C,P945489,71,F,surveillance,no,excluded,,3,3,3,,6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0015,2026-09-27,Dr B,P302283,53,F,ibd,no,yes,yes,3,2,3,,10,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0082,2026-09-27,Dr B,P475046,39,M,screening,no,yes,yes,2,2,2,,15.4,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0201,2026-09-27,Dr A (you),P603686,40,M,surveillance,no,yes,yes,3,3,2,,16.5,2,2,2,no,2,0,no,no,no,no,2,demo
+DEMO-0356,2026-10-01,Dr B,P910630,37,F,diagnostic,yes,yes,yes,2,3,3,,9.4,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0685,2026-10-01,Trainee D,P581775,37,M,diagnostic,no,yes,yes,3,2,3,,11.7,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0548,2026-10-02,Dr B,P289854,53,M,screening,no,yes,yes,3,3,2,,6.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0033,2026-10-04,Dr C,P387870,72,F,screening,no,yes,no,2,2,3,,5.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0064,2026-10-05,Dr C,P563685,57,M,surveillance,no,yes,yes,2,3,2,,11.3,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0487,2026-10-05,Dr A (you),P646410,35,M,diagnostic,yes,yes,yes,3,3,3,,16.3,1,1,1,no,0,0,no,no,no,no,3,demo
+DEMO-0111,2026-10-06,Dr B,P304926,61,F,fit_positive,yes,yes,yes,3,2,2,,5.3,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0381,2026-10-06,Dr B,P709854,43,M,surveillance,no,yes,yes,3,3,3,,8.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0359,2026-10-07,Dr B,P653414,71,M,surveillance,yes,no,,3,3,2,,11.2,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0562,2026-10-07,Dr A (you),P239499,57,M,surveillance,no,yes,no,2,3,2,,15.9,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0603,2026-10-07,Trainee D,P732836,41,F,screening,no,yes,yes,2,2,2,,15.6,1,1,1,no,1,0,no,no,no,no,3,demo
+DEMO-0437,2026-10-08,Trainee D,P460777,49,M,diagnostic,yes,yes,yes,3,2,2,,8.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0549,2026-10-08,Dr A (you),P433375,59,M,diagnostic,yes,excluded,,3,3,3,,16.8,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0229,2026-10-09,Trainee D,P248632,48,M,screening,no,yes,yes,2,2,2,,7.2,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0243,2026-10-09,Dr C,P267893,55,F,diagnostic,yes,yes,yes,2,3,3,,3.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0380,2026-10-09,Dr B,P782978,37,M,surveillance,yes,yes,yes,2,3,3,,7.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0388,2026-10-09,Dr B,P256829,49,M,surveillance,no,yes,yes,2,3,3,,14.7,2,2,2,no,2,0,yes,no,no,no,3,demo
+DEMO-0526,2026-10-09,Trainee D,P822851,49,F,ibd,no,yes,yes,2,2,2,,14.9,1,1,1,no,0,0,no,no,no,no,3,demo
+DEMO-0010,2026-10-11,Trainee D,P970957,78,F,diagnostic,yes,yes,yes,2,3,3,,12,1,1,1,no,0,0,no,no,no,no,3,demo
+DEMO-0202,2026-10-11,Dr C,P548609,51,M,fit_positive,no,yes,yes,3,3,2,,11.2,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0362,2026-10-11,Dr A (you),P614364,75,M,surveillance,yes,yes,yes,2,2,2,,6.8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0644,2026-10-11,Trainee D,P661546,41,M,screening,yes,yes,yes,3,2,3,,10.3,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0168,2026-10-12,Trainee D,P679372,73,M,diagnostic,no,yes,yes,2,3,3,,14.4,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0718,2026-10-13,Dr C,P391982,61,F,ibd,no,yes,yes,2,2,2,,13.6,2,2,2,no,1,1,yes,no,no,no,1,demo
+DEMO-0338,2026-10-14,Dr A (you),P540602,35,M,screening,no,yes,no,3,3,3,,12.9,1,1,1,no,0,1,no,no,no,no,1,demo
+DEMO-0021,2026-10-16,Dr C,P312182,76,M,diagnostic,yes,yes,yes,2,2,2,,14.3,1,1,1,no,0,0,no,no,no,no,5,demo
+DEMO-0086,2026-10-16,Dr B,P599741,76,F,diagnostic,yes,yes,yes,3,2,3,,5.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0314,2026-10-16,Dr C,P356422,59,M,ibd,no,yes,yes,3,3,3,,6.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0237,2026-10-17,Dr A (you),P278088,51,F,therapeutic,no,yes,yes,2,3,3,,6.8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0256,2026-10-17,Dr C,P937147,53,M,diagnostic,yes,yes,yes,2,2,3,,14.3,2,2,2,no,2,0,no,no,no,no,2,demo
+DEMO-0350,2026-10-17,Trainee D,P658749,70,M,screening,yes,no,,3,2,2,,14.7,5,5,5,no,4,0,no,no,no,no,1,demo
+DEMO-0177,2026-10-19,Dr B,P425665,46,M,screening,no,yes,no,3,2,2,,13.9,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0239,2026-10-20,Dr B,P980048,41,F,diagnostic,no,yes,no,3,2,3,,8.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0250,2026-10-21,Dr B,P102485,74,M,surveillance,no,yes,yes,2,3,2,,14.1,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0194,2026-10-22,Trainee D,P731150,71,M,surveillance,yes,yes,yes,3,2,2,,15.2,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0627,2026-10-22,Dr A (you),P884346,68,F,fit_positive,no,yes,yes,3,3,2,,7.6,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0285,2026-10-23,Dr B,P182799,35,M,surveillance,no,yes,yes,2,3,2,,12.2,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0518,2026-10-23,Dr C,P605639,64,F,screening,yes,yes,yes,2,3,2,,9.6,3,3,2,no,3,0,no,no,no,no,2,demo
+DEMO-0339,2026-10-24,Dr B,P799614,63,F,screening,yes,yes,yes,2,3,3,,11,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0346,2026-10-24,Trainee D,P360959,72,M,ibd,no,yes,yes,0,3,2,,10.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0449,2026-10-24,Dr B,P150915,66,M,surveillance,yes,yes,yes,2,3,2,,14.5,1,1,1,no,1,0,no,no,no,no,3,demo
+DEMO-0210,2026-10-25,Dr A (you),P563831,52,F,ibd,no,yes,yes,2,2,2,,11.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0328,2026-10-25,Dr C,P287104,35,F,screening,no,no,,2,2,2,,3.8,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0391,2026-10-25,Dr C,P892649,69,M,diagnostic,no,yes,yes,2,3,3,,11.7,1,1,1,no,1,0,yes,no,no,no,1,demo
+DEMO-0262,2026-10-26,Trainee D,P676639,35,M,surveillance,no,yes,yes,3,3,3,,14.1,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0479,2026-10-26,Trainee D,P585962,57,M,surveillance,no,no,,2,3,3,,15.8,1,1,1,no,1,0,no,no,no,no,2,demo
+DEMO-0492,2026-10-26,Dr A (you),P388646,68,F,screening,yes,yes,yes,3,3,3,,8.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0188,2026-10-27,Dr C,P748070,53,F,surveillance,no,yes,yes,2,2,2,,7.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0443,2026-11-01,Dr A (you),P788027,79,M,diagnostic,no,yes,yes,3,3,3,,10.4,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0031,2026-11-03,Dr B,P165895,77,M,ibd,no,yes,yes,3,2,2,,8.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0158,2026-11-03,Dr C,P579387,61,F,surveillance,yes,yes,yes,3,2,3,,7.4,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0484,2026-11-03,Dr A (you),P581208,55,F,therapeutic,yes,yes,yes,2,3,2,,6.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0669,2026-11-03,Dr C,P590215,79,M,screening,yes,yes,yes,3,2,2,,13.1,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0058,2026-11-04,Dr C,P970667,41,F,screening,no,yes,yes,3,2,2,,13.2,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0125,2026-11-04,Trainee D,P540521,71,F,screening,no,yes,yes,2,3,2,,7.1,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0214,2026-11-04,Dr A (you),P286011,43,F,fit_positive,yes,yes,yes,3,2,3,,13.3,1,1,1,no,1,0,no,no,no,no,3,demo
+DEMO-0433,2026-11-04,Dr A (you),P605308,68,F,fit_positive,no,yes,yes,3,3,3,,14.7,3,3,3,no,3,0,no,no,no,no,3,demo
+DEMO-0511,2026-11-04,Dr C,P462408,60,M,ibd,no,yes,yes,2,3,3,,6.9,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0695,2026-11-04,Dr B,P202996,75,M,screening,no,yes,yes,3,3,2,,12.3,3,3,3,no,2,0,no,no,no,no,2,demo
+DEMO-0570,2026-11-05,Dr B,P485065,63,M,diagnostic,no,yes,yes,3,2,2,,8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0706,2026-11-05,Dr C,P241268,65,M,screening,yes,yes,yes,3,2,2,,4.7,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0115,2026-11-06,Dr C,P694582,66,M,screening,yes,yes,yes,3,2,2,,10.2,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0370,2026-11-06,Dr A (you),P845770,51,F,surveillance,no,yes,yes,2,2,3,,11.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0108,2026-11-07,Dr A (you),P111946,67,M,diagnostic,yes,no,,3,3,2,,14.6,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0623,2026-11-08,Dr C,P469218,45,M,surveillance,yes,yes,yes,2,2,3,,4,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0628,2026-11-08,Dr A (you),P471434,51,F,screening,yes,yes,no,3,2,3,,11,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0630,2026-11-08,Trainee D,P210195,63,M,therapeutic,no,excluded,,2,3,2,,15.6,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0553,2026-11-09,Dr A (you),P769663,77,F,surveillance,no,no,,3,3,3,,13.1,3,3,3,no,3,0,no,no,no,no,1,demo
+DEMO-0493,2026-11-10,Dr A (you),P599618,71,F,fit_positive,no,yes,yes,3,3,2,,9.1,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0140,2026-11-11,Dr B,P228003,69,F,fit_positive,yes,yes,yes,2,2,2,,15.3,2,2,2,no,1,0,yes,no,no,no,1,demo
+DEMO-0703,2026-11-11,Trainee D,P940727,47,M,surveillance,no,yes,yes,3,2,2,,8.2,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0407,2026-11-13,Dr B,P434851,55,F,surveillance,no,yes,yes,2,0,3,,12,2,2,2,no,2,0,no,no,no,no,3,demo
+DEMO-0602,2026-11-13,Dr C,P739072,56,M,screening,no,yes,yes,2,3,3,,7.6,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0254,2026-11-15,Dr A (you),P897943,58,F,surveillance,no,yes,yes,2,2,2,,15.3,1,1,1,no,1,0,no,no,no,yes,2,demo
+DEMO-0001,2026-11-16,Dr B,P677800,45,M,screening,no,yes,yes,2,3,3,,7.8,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0103,2026-11-16,Dr A (you),P640892,63,M,surveillance,yes,yes,yes,2,3,3,,17.2,4,4,4,no,3,1,yes,no,no,no,4,demo
+DEMO-0261,2026-11-16,Dr A (you),P893760,69,M,fit_positive,yes,yes,no,2,2,2,,14,2,2,2,no,1,0,no,no,no,no,1,demo
+DEMO-0508,2026-11-16,Dr B,P422105,67,M,fit_positive,no,yes,yes,3,3,3,,8.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0577,2026-11-16,Dr C,P667221,74,F,ibd,no,excluded,,3,2,3,,5.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0587,2026-11-16,Dr B,P532018,73,M,fit_positive,no,yes,yes,3,2,2,,12.6,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0505,2026-11-17,Dr C,P249998,75,M,diagnostic,no,yes,yes,3,3,3,,13.7,2,2,2,no,1,0,no,no,no,no,4,demo
+DEMO-0540,2026-11-17,Trainee D,P185699,39,F,fit_positive,no,yes,yes,3,3,2,,8.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0551,2026-11-17,Dr C,P363266,74,M,fit_positive,yes,yes,yes,3,3,2,,13.4,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0592,2026-11-17,Dr C,P262440,75,F,surveillance,yes,yes,yes,3,3,3,,14.1,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0606,2026-11-17,Trainee D,P610650,64,M,screening,yes,yes,yes,2,3,2,,14,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0642,2026-11-17,Dr A (you),P422768,78,M,screening,no,yes,yes,3,2,3,,14,1,1,1,no,0,1,no,no,no,no,2,demo
+DEMO-0680,2026-11-17,Trainee D,P993171,60,F,surveillance,no,yes,yes,2,3,3,,10.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0208,2026-11-18,Dr A (you),P794174,69,F,fit_positive,no,yes,yes,0,2,2,,8.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0665,2026-11-18,Trainee D,P605382,77,F,surveillance,no,yes,yes,2,3,2,,8.8,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0667,2026-11-18,Dr A (you),P360098,60,M,surveillance,no,yes,yes,2,3,3,,13.1,4,4,4,no,4,0,no,no,no,no,4,demo
+DEMO-0242,2026-11-19,Dr A (you),P180838,41,M,surveillance,yes,yes,yes,3,2,3,,14.1,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0483,2026-11-19,Trainee D,P931094,54,F,diagnostic,no,yes,yes,3,3,2,,14.5,1,1,1,no,0,1,no,no,no,no,1,demo
+DEMO-0579,2026-11-19,Dr B,P185793,38,F,screening,no,yes,yes,2,2,2,,12.2,4,4,4,no,4,0,no,no,no,yes,4,demo
+DEMO-0281,2026-11-21,Dr B,P681148,42,M,diagnostic,yes,yes,no,2,2,2,,15.6,4,4,4,yes,,,,no,no,no,1,demo
+DEMO-0313,2026-11-21,Trainee D,P873918,74,F,ibd,no,yes,yes,2,3,2,,15.2,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0329,2026-11-21,Trainee D,P278105,46,M,screening,yes,no,,3,3,3,,8,0,0,0,no,0,0,no,no,no,no,3,demo
+DEMO-0405,2026-11-21,Dr A (you),P672939,76,M,diagnostic,no,yes,yes,2,2,2,,10.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0429,2026-11-21,Dr C,P307797,73,M,ibd,yes,yes,yes,2,2,2,,5.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0582,2026-11-21,Dr C,P387870,55,M,ibd,no,yes,no,3,2,2,,7,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0030,2026-11-22,Dr C,P224919,37,F,surveillance,no,yes,no,2,2,2,,8.5,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0162,2026-11-22,Dr C,P728878,48,M,screening,no,yes,yes,2,2,2,,3.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0617,2026-11-22,Dr A (you),P739183,35,M,surveillance,no,yes,no,2,3,2,,13.8,1,1,1,yes,,,,no,no,no,1,demo
+DEMO-0002,2026-11-23,Trainee D,P726757,56,M,screening,no,yes,yes,3,2,2,,6.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0588,2026-11-23,Dr C,P883751,65,F,therapeutic,yes,yes,yes,3,3,3,,10.7,1,1,0,yes,,,,no,no,no,2,demo
+DEMO-0675,2026-11-23,Dr A (you),P656828,54,F,ibd,yes,yes,yes,2,3,3,,15.7,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0018,2026-11-24,Trainee D,P613389,67,F,surveillance,yes,yes,yes,3,3,3,,15.4,1,1,1,yes,,,,no,no,no,2,demo
+DEMO-0165,2026-11-24,Dr B,P490543,78,F,diagnostic,yes,yes,yes,3,3,2,,7.8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0269,2026-11-24,Dr A (you),P370026,48,M,therapeutic,no,yes,yes,3,3,2,,12.8,1,1,1,yes,,,,no,no,no,3,demo
+DEMO-0622,2026-11-24,Trainee D,P240286,53,M,screening,no,yes,yes,2,2,3,,12.8,1,1,1,yes,,,,no,no,no,3,demo
+DEMO-0384,2026-11-25,Dr B,P488162,66,M,diagnostic,no,yes,yes,3,3,3,,9.7,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0552,2026-11-25,Dr A (you),P435240,70,F,screening,no,yes,yes,3,3,3,,10.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0071,2026-11-26,Dr A (you),P520715,65,M,ibd,yes,yes,yes,3,3,2,,13.1,1,1,1,yes,,,,no,no,no,3,demo
+DEMO-0157,2026-11-27,Dr C,P501378,47,F,therapeutic,no,yes,yes,3,3,3,,4.7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0413,2026-11-27,Dr A (you),P197919,67,M,therapeutic,no,yes,yes,3,3,3,,13.8,1,1,1,yes,,,,no,no,no,3,demo
+DEMO-0564,2026-11-27,Trainee D,P310529,79,F,screening,no,yes,yes,3,2,3,,7,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0664,2026-11-27,Dr C,P279379,36,F,therapeutic,yes,yes,yes,2,2,2,,3.6,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0506,2026-12-01,Dr A (you),P225116,60,M,screening,no,yes,yes,2,3,2,,6.9,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0601,2026-12-02,Trainee D,P199778,68,M,screening,yes,yes,no,2,3,3,,16.5,1,1,1,yes,,,,no,no,no,1,demo
+DEMO-0372,2026-12-03,Dr C,P914992,64,F,therapeutic,yes,yes,yes,3,3,3,,11.2,1,1,1,no,0,0,no,no,no,no,1,demo
+DEMO-0045,2026-12-04,Dr A (you),P998745,60,M,therapeutic,no,yes,yes,3,2,3,,12.5,3,3,3,yes,,,,no,no,no,2,demo
+DEMO-0057,2026-12-04,Dr B,P728094,43,F,diagnostic,no,yes,yes,0,3,3,,14.1,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0065,2026-12-04,Trainee D,P591794,42,M,therapeutic,yes,yes,yes,2,3,2,,9.4,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0066,2026-12-04,Dr B,P531612,38,F,diagnostic,yes,yes,yes,3,2,2,,14.9,1,1,1,yes,,,,no,no,no,2,demo
+DEMO-0088,2026-12-04,Dr A (you),P525556,66,F,screening,no,yes,no,3,2,2,,16.3,1,1,1,no,0,1,no,no,no,no,1,demo
+DEMO-0113,2026-12-04,Dr C,P766627,39,F,diagnostic,yes,yes,yes,2,3,3,,14.2,1,1,1,yes,,,,no,no,no,3,demo
+DEMO-0119,2026-12-04,Trainee D,P672740,46,F,screening,yes,no,,2,3,2,,13.9,1,1,1,yes,,,,no,no,no,5,demo
+DEMO-0122,2026-12-04,Dr B,P327148,51,M,diagnostic,no,yes,yes,2,2,3,,5.8,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0137,2026-12-04,Dr B,P870113,59,F,surveillance,no,yes,yes,3,2,3,,15.9,1,1,1,yes,,,,no,no,no,1,demo
+DEMO-0142,2026-12-04,Dr A (you),P819444,57,M,diagnostic,no,yes,yes,2,3,3,,16.5,1,1,1,yes,,,,no,no,no,3,demo
+DEMO-0150,2026-12-04,Dr B,P343610,65,M,surveillance,no,yes,yes,2,2,2,,15.9,1,1,1,yes,,,,no,no,no,1,demo
+DEMO-0163,2026-12-04,Dr C,P274531,41,F,diagnostic,no,yes,yes,2,3,3,,4.5,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0191,2026-12-04,Dr B,P135047,72,M,ibd,yes,yes,yes,2,2,3,,12.7,3,3,3,yes,,,,no,no,no,2,demo
+DEMO-0199,2026-12-04,Dr A (you),P932389,66,M,fit_positive,no,yes,yes,3,2,3,,16.5,1,1,1,yes,,,,no,no,no,1,demo
+DEMO-0209,2026-12-04,Trainee D,P668966,38,M,diagnostic,no,yes,yes,2,2,2,,15.9,2,2,2,yes,,,,no,no,no,1,demo
+DEMO-0219,2026-12-04,Dr B,P178991,61,M,therapeutic,no,yes,yes,3,3,3,,12.1,1,1,1,no,1,0,no,no,no,no,1,demo
+DEMO-0227,2026-12-04,Dr B,P267499,76,F,diagnostic,no,yes,yes,2,2,2,,5.1,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0236,2026-12-04,Trainee D,P687096,50,M,diagnostic,no,yes,yes,3,2,3,,11.8,3,3,3,yes,,,,no,no,no,4,demo
+DEMO-0277,2026-12-04,Trainee D,P589658,68,F,surveillance,yes,yes,yes,2,2,2,,13.7,1,1,1,yes,,,,no,no,no,1,demo
+DEMO-0286,2026-12-04,Dr A (you),P639314,37,F,screening,no,yes,yes,2,2,2,,16.6,2,2,2,no,2,0,no,no,no,no,2,demo
+DEMO-0294,2026-12-04,Dr C,P284206,46,M,screening,yes,yes,yes,3,3,1,,11.2,3,3,3,no,2,0,no,no,no,no,1,demo
+DEMO-0324,2026-12-04,Dr A (you),P119057,36,F,diagnostic,yes,yes,yes,3,2,2,,16.3,1,1,1,yes,,,,no,no,no,1,demo
+DEMO-0330,2026-12-04,Dr C,P211755,43,M,diagnostic,yes,no,,3,3,2,,8.3,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0336,2026-12-04,Trainee D,P406307,61,M,screening,no,yes,yes,2,2,2,,13.1,2,2,2,yes,,,,no,no,no,1,demo
+DEMO-0344,2026-12-04,Dr A (you),P321741,40,F,diagnostic,no,yes,yes,3,2,2,,17.4,2,2,2,yes,,,,no,no,no,2,demo
+DEMO-0353,2026-12-04,Dr A (you),P803652,66,M,screening,no,excluded,,1,3,2,,12.9,2,2,2,no,1,0,no,no,no,no,3,demo
+DEMO-0374,2026-12-04,Trainee D,P532990,38,M,diagnostic,yes,yes,yes,3,3,2,,13.1,2,2,2,yes,,,,no,no,no,1,demo
+DEMO-0395,2026-12-04,Dr B,P155059,46,F,surveillance,no,yes,yes,3,2,3,,15.6,1,1,1,yes,,,,no,no,no,2,demo
+DEMO-0406,2026-12-04,Trainee D,P100516,53,M,diagnostic,yes,yes,yes,2,3,3,,12.1,3,3,3,yes,,,,no,no,no,2,demo
+DEMO-0412,2026-12-04,Dr A (you),P393016,56,M,ibd,no,yes,yes,2,2,2,,15.9,2,2,2,yes,,,,no,no,no,3,demo
+DEMO-0439,2026-12-04,Dr B,P905302,40,M,diagnostic,no,yes,yes,2,2,3,,7.5,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0442,2026-12-04,Dr C,P755922,45,M,diagnostic,no,yes,yes,3,3,3,,8.2,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0469,2026-12-04,Trainee D,P351556,75,M,screening,yes,yes,yes,2,3,3,,15.4,2,2,2,yes,,,,no,no,no,1,demo
+DEMO-0471,2026-12-04,Dr B,P676236,37,M,ibd,no,yes,yes,2,2,2,,15.1,1,1,1,yes,,,,no,no,no,2,demo
+DEMO-0488,2026-12-04,Dr A (you),P231295,58,F,diagnostic,no,yes,yes,3,1,3,,14.9,4,4,4,no,3,0,no,no,no,no,1,demo
+DEMO-0567,2026-12-04,Dr A (you),P188848,53,F,fit_positive,no,yes,yes,2,0,2,,7.4,0,0,0,no,0,0,no,no,no,no,5,demo
+DEMO-0590,2026-12-04,Dr A (you),P322331,49,M,diagnostic,no,yes,yes,3,2,3,,17,1,1,1,yes,,,,no,no,no,2,demo
+DEMO-0594,2026-12-04,Trainee D,P517547,66,M,screening,yes,yes,yes,2,2,3,,10.1,0,0,0,no,0,0,no,no,no,no,2,demo
+DEMO-0597,2026-12-04,Dr B,P754835,77,F,fit_positive,no,yes,no,2,2,3,,14.3,1,1,1,yes,,,,no,no,no,1,demo
+DEMO-0598,2026-12-04,Trainee D,P991848,69,F,surveillance,yes,yes,yes,3,3,2,,7.3,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0618,2026-12-04,Dr B,P860999,79,M,ibd,yes,yes,yes,3,2,3,,12.7,1,1,1,no,1,0,no,no,no,no,3,demo
+DEMO-0624,2026-12-04,Dr C,P700443,48,F,diagnostic,no,yes,yes,3,3,3,,13.5,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0625,2026-12-04,Dr C,P396269,73,M,screening,no,excluded,,3,2,2,,5.8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0626,2026-12-04,Dr B,P232237,67,M,therapeutic,no,yes,yes,2,2,2,,5.9,0,0,0,no,0,0,no,no,no,no,4,demo
+DEMO-0661,2026-12-04,Dr C,P870979,53,M,screening,no,yes,yes,3,2,2,,13.7,1,1,1,yes,,,,no,no,no,1,demo
+DEMO-0663,2026-12-04,Dr C,P815142,75,F,screening,yes,yes,no,3,3,3,,11.3,2,2,2,yes,,,,no,no,no,1,demo
+DEMO-0678,2026-12-04,Trainee D,P954196,79,F,screening,no,yes,yes,2,2,2,,13.8,1,1,1,no,0,0,no,no,no,no,2,demo
+DEMO-0707,2026-12-04,Dr B,P328631,38,F,fit_positive,no,yes,yes,3,3,2,,8,0,0,0,no,0,0,no,no,no,no,1,demo
+DEMO-0712,2026-12-04,Dr B,P521047,43,F,surveillance,no,excluded,,3,2,3,,8.1,0,0,0,no,0,0,no,no,no,no,2,demo
